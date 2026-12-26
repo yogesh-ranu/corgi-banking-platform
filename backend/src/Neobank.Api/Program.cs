@@ -8,8 +8,11 @@ var config = builder.Configuration;
 
 builder.Services.AddNeobankData(config.GetConnectionString("Neobank"));
 builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
+}
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DbExceptionHandler>();
 builder.Services.AddSingleton<SignatureVerifier>();
@@ -32,15 +35,18 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-app.UseSwagger(options =>
+if (app.Environment.IsDevelopment())
 {
-    options.RouteTemplate = "swagger/{documentName}/swagger.json";
-});
-app.UseSwaggerUI(options =>
-{
-    options.RoutePrefix = "swagger";
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Neobank API v1");
-});
+    app.UseSwagger(options =>
+    {
+        options.RouteTemplate = "swagger/{documentName}/swagger.json";
+    });
+    app.UseSwaggerUI(options =>
+    {
+        options.RoutePrefix = "swagger";
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Neobank API v1");
+    });
+}
 
 app.UseExceptionHandler();
 app.Use(async (ctx, next) =>
