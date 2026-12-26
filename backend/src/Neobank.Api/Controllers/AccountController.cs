@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Neobank.Api.Controllers;
 
 [ApiController, Route("api/account"), Authorize(Roles = Roles.Owner)]
-public class AccountController(NeobankDbContext db, LedgerService ledger) : ControllerBase
+public class AccountController(NeobankDbContext db, LedgerService ledger, ICardIssuer issuer) : ControllerBase
 {
     public record PaymentRequest([Required] string PayeeName, [Required] string PayeeAccount,
         [Range(1, 1_000_000_000_000)] long AmountCents);
@@ -23,6 +23,12 @@ public class AccountController(NeobankDbContext db, LedgerService ledger) : Cont
         if (business is null) return NotFound("Business not found");
 
         var account = await MyAccount(ct);
+        if (business.KybStatus == "APPROVED" && account is null)
+        {
+            var card = await issuer.IssueAsync(businessId, ct);
+            await ledger.OpenAccountAsync(businessId, card.Token, card.Last4, ct);
+            account = await MyAccount(ct);
+        }
         return Ok(new
         {
             businessStatus = business.KybStatus,

@@ -25,7 +25,7 @@ The application provides owner and operations personas:
 
 - Live app url : https://corgi-banking-platform-1.onrender.com (Render free tier: if it has been idle, the first request can take ~50 seconds to wake up)
 
-- Demo video (≤ 5 min):
+- Demo video :
 
 - Decision log: docs/Decisions.md 
  
