@@ -27,6 +27,9 @@ export default function SignIn({ onSignedIn }) {
       if (!otpSent) {
         try {
           const requestResult = await api('/dev/otp/request', { method: 'POST', body: { email: form.email, password: form.password } })
+          if (!requestResult || typeof requestResult.otpRequired !== 'boolean') {
+            throw new Error('The sign-in request returned an invalid response. Check that the API is running and responding successfully.')
+          }
           if (requestResult.otpRequired === false) {
             const { token } = await api('/dev/token', { method: 'POST', body: { email: form.email, password: form.password } })
             setToken(token)

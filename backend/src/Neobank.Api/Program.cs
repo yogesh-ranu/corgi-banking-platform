@@ -18,6 +18,13 @@ builder.Services.AddExceptionHandler<DbExceptionHandler>();
 builder.Services.AddSingleton<SignatureVerifier>();
 builder.Services.AddSingleton<ICardIssuer, FakeCardIssuer>();
 builder.Services.AddHttpClient();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AnyOrigin", policy =>
+        policy.AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader());
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
@@ -48,6 +55,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseCors("AnyOrigin");
 app.UseExceptionHandler();
 app.Use(async (ctx, next) =>
 {
@@ -61,9 +69,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapGet("/health", () => TypedResults.Ok(new { status = "healthy" }))
-    .WithName("Health")
-    .WithSummary("Checks API health")
-    .WithDescription("Returns a health status for the API.")
     .Produces(StatusCodes.Status200OK);
 
 app.Run();

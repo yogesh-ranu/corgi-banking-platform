@@ -1,4 +1,8 @@
 const KEY = 'neobank.token'
+const apiBaseUrl = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? 'https://corgi-banking-platform.onrender.com' : '')
+).replace(/\/$/, '')
 
 export const getToken = () => sessionStorage.getItem(KEY)
 export const setToken = (t) => (t ? sessionStorage.setItem(KEY, t) : sessionStorage.removeItem(KEY))
@@ -24,7 +28,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   const token = getToken()
   let res
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${apiBaseUrl}/api${path}`, {
       method,
       headers: {
         ...(body && { 'Content-Type': 'application/json' }),
