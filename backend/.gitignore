@@ -1,0 +1,17 @@
+# Build output
+**/[Bb]in/
+**/[Oo]bj/
+
+# Visual Studio / IDE
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+appsettings.*.json
