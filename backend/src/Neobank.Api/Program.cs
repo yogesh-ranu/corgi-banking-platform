@@ -54,20 +54,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-// app.Lifetime.ApplicationStarted.Register(() =>
-// {
-//     try
-//     {
-//         Process.Start(new ProcessStartInfo
-//         {
-//             FileName = "http://localhost:5080/swagger",
-//             UseShellExecute = true
-//         });
-//     }
-//     catch (Exception ex)
-//     {
-//         app.Logger.LogWarning(ex, "Unable to open Swagger in a browser.");
-//     }
-// });
+app.MapGet("/health", () => TypedResults.Ok(new { status = "healthy" }))
+    .WithName("Health")
+    .WithSummary("Checks API health")
+    .WithDescription("Returns a health status for the API.")
+    .Produces(StatusCodes.Status200OK);
 
 app.Run();
