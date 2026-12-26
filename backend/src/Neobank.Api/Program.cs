@@ -8,11 +8,11 @@ var config = builder.Configuration;
 
 builder.Services.AddNeobankData(config.GetConnectionString("Neobank"));
 builder.Services.AddControllers();
-//if (builder.Environment.IsDevelopment())
-//{
+if (builder.Environment.IsDevelopment())
+{
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
-//}
+}
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DbExceptionHandler>();
 builder.Services.AddSingleton<SignatureVerifier>();
@@ -42,8 +42,8 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// if (app.Environment.IsDevelopment())
-// {
+if (app.Environment.IsDevelopment())
+{
     app.UseSwagger(options =>
     {
         options.RouteTemplate = "swagger/{documentName}/swagger.json";
@@ -53,7 +53,7 @@ var app = builder.Build();
         options.RoutePrefix = "swagger";
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "Neobank API v1");
     });
-// }
+}
 
 app.UseCors("AnyOrigin");
 app.UseExceptionHandler();

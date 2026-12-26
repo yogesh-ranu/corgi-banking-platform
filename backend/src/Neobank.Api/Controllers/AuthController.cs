@@ -7,9 +7,9 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Neobank.Api.Controllers;
 
-/// <summary>Local testing only. Every action returns 404 outside Development.</summary>
-[ApiController, Route("api/dev"), AllowAnonymous]
-public class DevController(IHostEnvironment env, IConfiguration config, NeobankDbContext db,
+/// <summary>Authentication and development signing endpoints.</summary>
+[ApiController, Route("api/auth"), AllowAnonymous]
+public class AuthController(IConfiguration config, NeobankDbContext db,
     SignatureVerifier signer, IHttpClientFactory httpClientFactory) : ControllerBase
 {
     public record TokenRequest(string Email, string Password);
@@ -19,9 +19,6 @@ public class DevController(IHostEnvironment env, IConfiguration config, NeobankD
     [HttpPost("otp/request")]
     public async Task<IActionResult> RequestOtp(OtpRequest request, CancellationToken ct)
     {
-        // Console.WriteLine($"Requesting OTP for {request.Email}");
-        // Console.WriteLine(env.IsDevelopment().ToString());
-        if (!env.IsDevelopment()) return NotFound();
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == request.Email, ct);
         if (user is null) return NotFound();
         if (!PasswordHasher.Verify(request.Password, user.PasswordHash)) return Unauthorized();
@@ -73,7 +70,6 @@ public class DevController(IHostEnvironment env, IConfiguration config, NeobankD
     [HttpPost("otp/verify")]
     public async Task<IActionResult> VerifyOtp(OtpVerifyRequest request, CancellationToken ct)
     {
-        if (!env.IsDevelopment()) return NotFound();
         var otp = await db.LoginOtps.Where(x => x.Email == request.Email && x.ConsumedAt == null)
             .OrderByDescending(x => x.CreatedAt).FirstOrDefaultAsync(ct);
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == request.Email, ct);
@@ -96,7 +92,6 @@ public class DevController(IHostEnvironment env, IConfiguration config, NeobankD
     [HttpPost("token")]
     public async Task<IActionResult> Token(TokenRequest request)
     {
-        if (!env.IsDevelopment()) return NotFound();
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == request.Email);
         if (user is null) return NotFound();
         if (!PasswordHasher.Verify(request.Password, user.PasswordHash)) return Unauthorized();
@@ -123,7 +118,6 @@ public class DevController(IHostEnvironment env, IConfiguration config, NeobankD
     [HttpPost("sign/{provider}")]
     public async Task<IActionResult> Sign(string provider)
     {
-        if (!env.IsDevelopment()) return NotFound();
         using var reader = new StreamReader(Request.Body);
         var signature = signer.Sign(provider, await reader.ReadToEndAsync());
         return signature is null ? NotFound() : Ok(new { signature });

@@ -23,7 +23,7 @@ Set the database password in both `appsettings.json` files. Then use `requests.h
 2. `POST /api/integration/events/processor` with type `card.settled`, data `auth_ref`, `settlement_ref`, `amount_cents`
 3. Same endpoint, type `card.settlement_reversed`, data `auth_ref`, `reversal_ref`, `amount_cents`
 
-Both need an `X-Signature` header (sign with `POST /api/dev/sign/processor`).
+Both need an `X-Signature` header (sign with `POST /api/auth/sign/processor`).
 
 ## Stripe account funding
 

@@ -26,12 +26,12 @@ export default function SignIn({ onSignedIn }) {
       }
       if (!otpSent) {
         try {
-          const requestResult = await api('/dev/otp/request', { method: 'POST', body: { email: form.email, password: form.password } })
+          const requestResult = await api('/auth/otp/request', { method: 'POST', body: { email: form.email, password: form.password } })
           if (!requestResult || typeof requestResult.otpRequired !== 'boolean') {
             throw new Error('The sign-in request returned an invalid response. Check that the API is running and responding successfully.')
           }
           if (requestResult.otpRequired === false) {
-            const { token } = await api('/dev/token', { method: 'POST', body: { email: form.email, password: form.password } })
+            const { token } = await api('/auth/token', { method: 'POST', body: { email: form.email, password: form.password } })
             setToken(token)
             onSignedIn()
             return
@@ -47,7 +47,7 @@ export default function SignIn({ onSignedIn }) {
       }
 
       try {
-        const { token } = await api('/dev/otp/verify', { method: 'POST', body: { email: form.email, code: form.otp } })
+        const { token } = await api('/auth/otp/verify', { method: 'POST', body: { email: form.email, code: form.otp } })
         setToken(token)
         onSignedIn()
       } catch (err) {
