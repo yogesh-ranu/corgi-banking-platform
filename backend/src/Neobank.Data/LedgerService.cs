@@ -550,7 +550,13 @@ public class LedgerService(NeobankDbContext db)
         string description, CancellationToken ct, string? external = null, string? source = null, long? reverses = null)
     {
         var customer = await db.Accounts.Where(a => a.Id == accountId).Select(a => a.LedgerAccountId).SingleAsync(ct);
-        var other = await db.LedgerAccounts.Where(l => l.Code == contra).Select(l => l.Id).SingleAsync(ct);
+        var other = await db.LedgerAccounts.SingleOrDefaultAsync(l => l.Code == contra, ct);
+        if (other is null)
+        {
+            other = new LedgerAccount { Code = contra, Kind = ContraKind(contra) };
+            db.LedgerAccounts.Add(other);
+            await db.SaveChangesAsync(ct);
+        }
 
         var entry = new JournalEntry
         {
@@ -561,8 +567,16 @@ public class LedgerService(NeobankDbContext db)
         await db.SaveChangesAsync(ct);
         db.JournalLines.AddRange(
             new JournalLine { EntryId = entry.Id, LedgerAccountId = customer, AmountCents = amount },
-            new JournalLine { EntryId = entry.Id, LedgerAccountId = other, AmountCents = -amount });
+            new JournalLine { EntryId = entry.Id, LedgerAccountId = other.Id, AmountCents = -amount });
         await db.SaveChangesAsync(ct);
         return entry.Id;
     }
+
+    private static string ContraKind(string contra) => contra switch
+    {
+        "CARD_CLEARING" => "CARD_CLEARING",
+        "BANK_CLEARING" => "BANK_CLEARING",
+        "ADJUSTMENT" => "ADJUSTMENT",
+        _ => "ADJUSTMENT"
+    };
 }
