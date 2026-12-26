@@ -1,11 +1,112 @@
-# Neobank POC
+# Corgi Work Trial 3 - Neobank Banking Platform
 
-Code has not been built, run or tested.
+## Contents
+
+- [Background](#background)
+- [Live App & Demo Details](#live-app--demo-details)
+- [Projects](#projects)
+- [Running locally](#running-locally)
+- [Run (.NET 10 SDK, PostgreSQL 14+)](#run-net-10-sdk-postgresql-14Run)
+- [Card flow](#card-flow)
+- [Stripe account funding](#stripe-account-funding)
+- [Resend OTP login](#resend-otp-login)
+- [Known limitations and gaps](#known-limitations-and-gaps)
+
+## Background
+
+Corgi Neobank is a banking application for demonstrating core neobank capabilities in a controlled development environment. It models the interaction between customer-facing account operations, operational review tools, external payment/funding providers, and background financial processing.
+
+The application provides owner and operations personas:
+
+- Account owners can apply for onboarding, sign in, view account status and balances, create payments, view card activity, enter card-payment demonstrations, and fund an account through Stripe.
+- Operations users can review onboarding applications, investigate and manage cases, perform maker-checker corrections, review card and integration events, and reconcile external records.
+
+## Live app & Demo Details
+
+- Live app url : https://corgi-banking-platform-1.onrender.com (Render free tier: if it has been idle, the first request can take ~50 seconds to wake up)
+
+- Demo video (≤ 5 min):
+
+- Decision log: docs/Decisions.md 
+
+- Tech Stack: React + JavaScript + Vite + CSS · ASP.NET Core API + Worker + EF Core PostgreSQL · JWT · Stripe + Resend
+
+#### Application credentials
+| Role                | Email                      | Password     |
+|---------------------|----------------------------|--------------|
+| Business User/Owner | businessuser@neobank.local | Password123! |
+| Reviewer            | reviewer@neobank.local     | Password123! |
+| Approver            | approver@neobank.local     | Password123! |
+| Business User with OTP verification | Real Email Id required | Password required |
 
 ## Projects
-- `src/Neobank.Api`: Web API
-- `src/Neobank.Worker`: outbox dispatch, payment status, hold expiry, monitoring
-- `src/Neobank.Data`: EF Core model and database function calls, shared by both
+
+| Path | Responsibility |
+| --- | --- |
+| `backend/src/Neobank.Api` | HTTP API, authentication/authorization, controllers, Swagger, signed-provider ingress |
+| `backend/src/Neobank.Data` | EF Core entities/context, ledger operations, database functions/queries, shared domain data access |
+| `backend/src/Neobank.Worker` | Outbox dispatch and scheduled/status jobs: payments, holds, cards, incoming transfers, and monitoring |
+| `frontend` | Customer-owner and operations React UI |
+| `backend/tests` | Test-project location if present in the checkout |
+
+The API and worker share `Neobank.Data`. The API is the synchronous product and integration boundary; the worker performs background and scheduled processing.
+
+The editable draw.io architecture diagram is available at [`architecture/corgi-banking-platform.drawio`](architecture/corgi-banking-platform.drawio).
+
+## Running locally
+
+### Prerequisites
+
+- .NET 10 SDK
+- Node.js and npm compatible with the Vite frontend
+- PostgreSQL 14+ (or a compatible PostgreSQL instance)
+- A pre-existing database/schema matching the EF Core model
+
+The repository does **not** currently include `db/schema.sql`, `db/seed.sql`, EF migrations, or a seed project. Provisioning instructions such as `createdb` followed by those missing files cannot currently be completed from this checkout. Point the API and worker at an already-provisioned database/schema, or add migrations/schema scripts before relying on local setup.
+
+### Start the API
+
+From the repository root:
+
+```powershell
+cd backend
+dotnet restore Neobank.slnx
+dotnet build Neobank.slnx
+dotnet run --project src/Neobank.Api/Neobank.Api.csproj
+```
+
+The API launch profile uses `http://localhost:5082` and Swagger at `/swagger`.
+
+### Start the worker
+
+In another terminal:
+
+```powershell
+cd backend
+dotnet run --project src/Neobank.Worker/Neobank.Worker.csproj
+```
+
+Configure the worker connection string explicitly; do not rely on the checked-in development placeholder.
+
+### Start the frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+The Vite development server uses `http://localhost:5173` and proxies `/api` to `http://localhost:5082` unless `VITE_API_URL` is set.
+
+### Build/verification commands
+
+```powershell
+dotnet build backend/Neobank.slnx
+npm --prefix frontend run build
+```
+
+A clean build and test run should be performed in the target environment because the app status in this README is not a substitute for verification.
+
 
 ## Run (.NET 10 SDK, PostgreSQL 14+)
     createdb -U postgres neobank
@@ -15,7 +116,7 @@ Code has not been built, run or tested.
     dotnet run --project src/Neobank.Api
     dotnet run --project src/Neobank.Worker
 
-Set the database password in both `appsettings.json` files. Then use `requests.http`.
+Set the database password in both `appsettings.json` files.
 
 ## Card flow
 1. `POST /api/integration/card-authorisations`
@@ -23,7 +124,7 @@ Set the database password in both `appsettings.json` files. Then use `requests.h
 2. `POST /api/integration/events/processor` with type `card.settled`, data `auth_ref`, `settlement_ref`, `amount_cents`
 3. Same endpoint, type `card.settlement_reversed`, data `auth_ref`, `reversal_ref`, `amount_cents`
 
-Both need an `X-Signature` header (sign with `POST /api/auth/sign/processor`).
+Both need an `X-Signature` header (sign with `POST /api/dev/sign/processor`).
 
 ## Stripe account funding
 
@@ -54,15 +155,16 @@ The requested sender is `Neobank <onboarding@resend.dev>`. The Resend test sende
 normally only deliver to the email address associated with the Resend account. Use a
 verified domain sender for production or for other recipient addresses.
 
-## Where the document and schema differ (the code follows the schema)
-- Currency: document and schema use USD.
-- Settlement with no hold: document says post and flag, schema only opens a case.
-- Reconciliation: document asks for status differences, `reconcile` does not check them.
+## Known limitations and gaps
 
-## POC limits
-- KYB, card issuer and bank are fakes. The fake bank forgets payments when the Worker restarts,
-  so ones already submitted then stay Pending.
-- Events are processed within the webhook request; there is no message queue.
-- Development login uses password verification plus a Resend-delivered OTP.
-- Onboarding applications are open to anyone and have no rate limit.
-- Correlation IDs are not passed from the API to the Worker.
+- KYB, card issuer, and bank integrations are fake implementations.
+- The fake bank is in-memory and can lose payment state on worker restart; payments submitted before restart can remain pending.
+- Integration events are processed in request/webhook handling; this is not a durable message queue architecture.
+- Correlation IDs are returned/generated at the API boundary and are not established as an API-to-worker propagation contract.
+- Development OTP and signing helpers are not production identity or key-management services.
+- Onboarding applications are open to anonymous callers and have no rate limiting.
+- The fake behavior and database schema should not be assumed to satisfy production financial, KYC/KYB, PCI, AML, fraud, audit, retention, or resilience requirements.
+- No database migration/schema/seed scripts are included in this checkout.
+- Reconciliation imports external records and calculates differences, but the POC does not implement every status-difference check described in any external design document.
+- Where an external design document differs from implementation/schema behavior, implementation/schema behavior is not automatically authoritative; those differences need an explicit product and compliance decision.
+- The README previously stated a full build/test run; no such result is claimed here.
