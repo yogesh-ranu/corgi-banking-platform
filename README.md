@@ -28,8 +28,12 @@ The application provides owner and operations personas:
 - Demo video (≤ 5 min):
 
 - Decision log: docs/Decisions.md 
+ 
+- Architecture: architecture/corgi-banking-platform.svg
 
-- Tech Stack: React + JavaScript + Vite + CSS · ASP.NET Core API + Worker + EF Core PostgreSQL · JWT · Stripe + Resend
+- Presentation Deck: docs/NeoBank-deck 
+
+- Tech Stack: React + JavaScript + Vite + CSS · ASP.NET Core API + Worker + EF Core ·  PostgreSQL · JWT · Stripe + Resend
 
 #### Application credentials
 | Role                | Email                      | Password     |
