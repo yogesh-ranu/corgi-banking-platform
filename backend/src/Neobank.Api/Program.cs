@@ -42,8 +42,8 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
+// if (app.Environment.IsDevelopment())
+// {
     app.UseSwagger(options =>
     {
         options.RouteTemplate = "swagger/{documentName}/swagger.json";
@@ -53,7 +53,7 @@ if (app.Environment.IsDevelopment())
         options.RoutePrefix = "swagger";
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "Neobank API v1");
     });
-}
+// }
 
 app.UseCors("AnyOrigin");
 app.UseExceptionHandler();
