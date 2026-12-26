@@ -8,11 +8,11 @@ var config = builder.Configuration;
 
 builder.Services.AddNeobankData(config.GetConnectionString("Neobank"));
 builder.Services.AddControllers();
-if (builder.Environment.IsDevelopment())
-{
+//if (builder.Environment.IsDevelopment())
+//{
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
-}
+//}
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DbExceptionHandler>();
 builder.Services.AddSingleton<SignatureVerifier>();
