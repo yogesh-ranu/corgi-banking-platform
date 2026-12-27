@@ -36,7 +36,7 @@ The application provides owner and operations personas:
 
 - Evidences from Sandbox: docs/evidences/Evidence1-StripeTransactions.png + docs/evidences/Evidence1-ResendEmail docs
 
-- Tech Stack: React + JavaScript + Vite + CSS · ASP.NET Core API + Worker + EF Core ·  PostgreSQL · JWT · Stripe + Resend
+- Tech Stack: React + JavaScript + Vite + CSS · ASP.NET Core API + Worker + EF Core · PostgreSQL · JWT · Stripe + Resend · Python + FastAPI + Uvicorn · OpenAI-compatible Chat Completions (GPT-4o-mini default) + HTTPX
 
 #### Application credentials
 | Role                | Email                      | Password     |
@@ -139,7 +139,7 @@ npm run dev
 
 The Vite development server uses `http://localhost:5173` and proxies `/api` to `http://localhost:5082` unless `VITE_API_URL` is set.
 
-### Start the Neon assistant
+### Start the Neon AI assistant
 
 ```powershell
 cd backend/ai-assistant

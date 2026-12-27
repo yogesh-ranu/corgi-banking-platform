@@ -1,6 +1,6 @@
 # Corgi Banking Platform (Neobank Work Trial) Decision Log
 
-This is a work trial (neobank platform) with an ASP.NET Core API, an ASP.NET Core worker, a PostgreSQL-backed EF Core data layer, and a React/Vite operations and customer UI.
+This is a work trial (neobank platform) with an ASP.NET Core API, an ASP.NET Core worker, a PostgreSQL-backed EF Core data layer, a React/Vite operations and customer UI, and the Neon AI assistant.
 
 ## Contents
 
@@ -26,6 +26,16 @@ Neobank.Data  external services and providers
         ^
         | EF Core
 ASP.NET Core Neobank.Worker
+
+React/Vite frontend
+        |
+        | /assistant-api (development) or VITE_ASSISTANT_API_URL
+        v
+Python/FastAPI Neon AI assistant
+        |
+        | OpenAI-compatible Chat Completions API
+        v
+Configured AI provider
 ```
 
 ### Backend architecture
@@ -33,6 +43,7 @@ ASP.NET Core Neobank.Worker
 The backend is organized as a small layered/modular monolith application rather than a strict Clean Architecture implementation:
 
 - **API:** `Neobank.Api` is an ASP.NET Core Web API using controllers, JWT bearer authentication, authorization, Swagger, CORS, exception/problem-details handling, correlation-ID middleware, and signed-provider integration ingress.
+- **Neon AI assistant:** `backend/ai-assistant` is a separate Python/FastAPI service that exposes a chat endpoint and can call an OpenAI-compatible Chat Completions provider. It provides local fallback responses when no provider API key is configured.
 - **Shared data/access:** `Neobank.Data` contains EF Core entities, `NeobankDbContext`, PostgreSQL/Npgsql configuration, and shared ledger/data operations.
 - **Application/domain behavior:** Ledger and financial workflows are concentrated in `LedgerService` and controller/worker orchestration code. The checkout does not have separate `Domain` and `Application` projects or a clearly separated use-case/application layer.
 - **Background processing:** `Neobank.Worker` is a Generic Host process with hosted services for outbox dispatch, payment polling, hold expiry, card settlement, incoming-transfer clearing, and ledger monitoring.
@@ -194,9 +205,13 @@ The following assumptions are used by this POC documentation and should be valid
 - The fake bank is run within the POC worker process and its in-memory state is not persistent across restarts.
 - Database migrations/schema/seed scripts are supplied by an external environment or must be added to the repository before repeatable setup can be assumed.
 - Environment-specific credentials are not production secrets and must be replaced or removed before deployment.
+- The Neon AI assistant uses an OpenAI-compatible provider when `OPENAI_API_KEY` is configured; `openrouter/free` is the default model and the service falls back to local navigation guidance without a key.
+- Neon is a POC guidance/chat assistant and is not assumed to execute banking actions or have direct account/ledger access.
 - No clean build, test suite, security review, penetration test, or production resilience test is assumed unless independently run and documented.
 
 ## Frontend navigation
+
+- **Neon AI assistant**: a shared React assistant widget provides conversational guidance for balances, payments, cards, funding, and application navigation.
 
 ### Owner
 
@@ -226,6 +241,8 @@ Reviewer and approver capabilities are split according to route/UI role configur
 - Integration events are processed in request/webhook handling; this is not a durable message queue architecture.
 - Correlation IDs are returned/generated at the API boundary and are not established as an API-to-worker propagation contract.
 - Development OTP and signing helpers are not production identity or key-management services.
+- Neon provider responses are dependent on external AI availability and are not audited as financial advice or transaction instructions; the POC does not establish prompt/data-retention, prompt-injection, grounding, or provider-security controls.
+- Neon may provide fallback navigation guidance when no AI provider key is configured, but it does not execute account operations or call the Neobank API directly.
 - Onboarding applications are open to anonymous callers and have no POC rate limiting.
 - The fake/POC behavior and database schema should not be assumed to satisfy production financial, KYC/KYB, PCI, AML, fraud, audit, retention, or resilience requirements.
 - No database migration/schema/seed scripts are included in this checkout.
@@ -255,6 +272,7 @@ Reviewer and approver capabilities are split according to route/UI role configur
 | ADR-016 | Use CORS permissive policy in the POC API. | Implemented POC | Simplifies local cross-origin development; production must allow-list origins and methods/headers. |
 | ADR-017 | Keep database provisioning artifacts out-of-repository in this checkout. | Observed gap | No migration/schema/seed scripts are present, so repeatable environment setup is blocked; resolution is required. |
 | ADR-018 | Treat environment-specific credentials as sensitive and outside source control. | Required follow-up | Existing environment configuration should be audited, credentials rotated if real/exposed, and secrets moved to secure configuration. |
+| ADR-019 | Run Neon as a separate Python/FastAPI AI assistant using an OpenAI-compatible Chat Completions provider. | Implemented POC | Keeps assistant concerns and provider integration outside the .NET API/worker and allows local fallback guidance without a provider key; production requires approval of provider, data handling, prompt/security controls, grounding, and operational safeguards. |
 
 ### Items requiring explicit decision
 
@@ -265,3 +283,4 @@ Reviewer and approver capabilities are split according to route/UI role configur
 5. Which KYB, card issuer, bank, identity, payment, and key-management providers will be used in production?
 6. What refresh-token, revocation, MFA, OTP throttling, account lockout, and password policy behavior is required?
 7. What are the approved POC-to-production compliance, audit, retention, PCI, AML/fraud, and resilience controls?
+8. Which AI provider/model, data-retention policy, prompt and output controls, grounding approach, monitoring, fallback behavior, and cost/rate limits are approved for Neon?
