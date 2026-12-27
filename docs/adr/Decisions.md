@@ -202,9 +202,9 @@ The following assumptions are used by this POC documentation and should be valid
 
 - **Balance**: account status and balance
 - **Payments**: create/list payments
-- **Card activity**: card timeline
-- **Card payment entry**: create card-payment demo
-- **Fund account**: Stripe Checkout funding
+- **Card Activity**: card timeline
+- **Card Payment entry**: create card-payment demo
+- **Fund Account**: Stripe Checkout funding
 
 Owner features are shown only after the application is approved and an account is ready.
 

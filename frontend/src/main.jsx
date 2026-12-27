@@ -14,9 +14,9 @@ const ops = ['OPS_REVIEWER', 'OPS_APPROVER']
 const pages = [
   { path: '/overview', name: 'Balance', roles: ['OWNER'], el: <Overview /> },
   { path: '/payments', name: 'Payments', roles: ['OWNER'], el: <Payments /> },
-  { path: '/cards', name: 'Card activity', roles: ['OWNER'], el: <Cards /> },
-  { path: '/card-payment-entry', name: 'Card payment entry', roles: ['OWNER'], el: <CardPaymentEntry /> },
-  { path: '/funding', name: 'Fund account', roles: ['OWNER'], el: <Funding /> },
+  { path: '/cards', name: 'Card Activity', roles: ['OWNER'], el: <Cards /> },
+  { path: '/card-payment-entry', name: 'Card Payment Entry', roles: ['OWNER'], el: <CardPaymentEntry /> },
+  { path: '/funding', name: 'Fund Account', roles: ['OWNER'], el: <Funding /> },
   { path: '/applications', name: 'Applications', roles: reviewer, el: <Applications /> },
   { path: '/cases', name: 'Cases', roles: ops, el: <Cases /> },
   { path: '/corrections', name: 'Corrections', roles: ops, el: <Corrections /> },

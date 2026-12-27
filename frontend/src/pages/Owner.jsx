@@ -208,7 +208,7 @@ export function Cards() {
   const timeline = useApi('/account/card-timeline', 10000)
   return (
     <>
-      <h1>Card activity</h1>
+      <h1>Card Activity</h1>
       <Load state={timeline} empty="No card purchases yet.">
         {(items) => items.map(({ authorisation: a, entries, lifecycle }) => (
           <article key={a.id}>
@@ -283,7 +283,7 @@ export function CardPaymentEntry() {
 
   return (
     <>
-      <h1>Card payment entry</h1>
+      <h1>Card Payment Entry</h1>
       <form onSubmit={submit}>
         <Field title="Merchant" {...bind('merchant')} />
         <Field title="Amount ($)" inputMode="decimal" {...bind('amount')} />
@@ -330,7 +330,7 @@ export function Funding() {
 
   return (
     <>
-      <h1>Fund account</h1>
+      <h1>Fund Account</h1>
       <p>Funding is processed securely by Stripe and becomes available after Stripe confirms payment.</p>
       <form onSubmit={submit}>
         <Field title="Amount ($)" inputMode="decimal" value={amount} disabled={busy}
