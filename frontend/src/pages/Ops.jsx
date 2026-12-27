@@ -282,10 +282,8 @@ export function CardDemos({ user }) {
         <label className="field">Authorization
           <select value={authRef} onChange={(e) => { setJustSubmitted(false); chooseAuthorization(e.target.value) }}>
             <option value="">Choose an authorization</option>
-            {authorizations.filter((a) => action === 'SETTLEMENT'
-              ? a.status === 'APPROVED'
-              : target === 'HOLD' ? a.status === 'APPROVED' : a.status === 'SETTLED').map((a) =>
-              <option key={a.id} value={a.authRef}>{a.authRef} - {a.merchant} - {money(a.amountCents)}</option>)}
+            {authorizations.map((a) =>
+              <option key={a.id} value={a.authRef}>{a.authRef} - {a.merchant} - {money(a.amountCents)} - {label(a.status)}</option>)}
           </select>
         </label>
         {action === 'SETTLEMENT'
@@ -295,10 +293,6 @@ export function CardDemos({ user }) {
         <button disabled={busy}>Send {action.toLowerCase()} event</button>
       </form>
       {note}
-      {authorizations.length > 0 && authorizations.every((a) =>
-        action === 'SETTLEMENT' ? a.status !== 'APPROVED'
-          : target === 'HOLD' ? a.status !== 'APPROVED' : a.status !== 'SETTLED') && !justSubmitted &&
-        <p className="notice bad">No authorization matches this action and target.</p>}
     </>
   )
 }

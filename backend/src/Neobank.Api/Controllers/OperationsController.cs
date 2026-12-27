@@ -48,14 +48,14 @@ public class OperationsController(NeobankDbContext db, LedgerService ledger) : C
 
         if (r.Action == "SETTLEMENT")
         {
-            if (authorization.Status != "APPROVED")
-                return BadRequest("Settlement requires an authorization on Hold.");
-            if (string.IsNullOrWhiteSpace(r.SettlementRef))
-                return BadRequest("Settlement reference is required.");
-            if (r.AmountCents > authorization.AmountCents)
-                return BadRequest("Settlement cannot exceed the authorization.");
-            if (await db.CardAuthorizations.AsNoTracking().AnyAsync(a => a.SettlementRef == r.SettlementRef, ct))
-                return BadRequest("Settlement reference has already been used.");
+            // if (authorization.Status != "APPROVED")
+            //     return BadRequest("Settlement requires an authorization on Hold.");
+            // if (string.IsNullOrWhiteSpace(r.SettlementRef))
+            //     return BadRequest("Settlement reference is required.");
+            // if (r.AmountCents > authorization.AmountCents)
+            //     return BadRequest("Settlement cannot exceed the authorization.");
+            // if (await db.CardAuthorizations.AsNoTracking().AnyAsync(a => a.SettlementRef == r.SettlementRef, ct))
+            //     return BadRequest("Settlement reference has already been used.");
 
             var payload = JsonSerializer.Serialize(new
             {

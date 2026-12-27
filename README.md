@@ -4,6 +4,7 @@
 
 - [Background](#background)
 - [Live App & Demo Details](#live-app--demo-details)
+- [Test Scenarios](#test)
 - [Projects](#projects)
 - [Running locally](#running-locally)
 - [Run (.NET 10 SDK, PostgreSQL 14+)](#run-net-10-sdk-postgresql-14Run)
@@ -44,6 +45,35 @@ The application provides owner and operations personas:
 | Reviewer            | reviewer@neobank.local     | Password123! |
 | Approver            | approver@neobank.local     | Password123! |
 | Business User with OTP verification | Real Email Id required | Password required |
+
+
+## Test
+
+### Test scenario
+
+Generate a card payment and verify the reject/return and reversal flows.
+
+1. Send a Payment using Payments screen that will be Rejected or Returned from Receiver Bank
+- Go to Payments Screen 
+- Add Payee Name as 
+    - "REJECT" for Rejected payment
+    - "RETURN" for Returned Payment
+    - In normal case enter as is
+
+2. Generate a card payment using the Card Entry Screen
+- Go to Card Payment Entry Screen
+- Enter payment details
+- After some time card issuer bank will settle the payment
+- Card entry will be shown on User's history
+
+3. Reverse the payment from the Card Authorization Screen.
+- Go to Reveiwer Portal 
+- Go To Card Authorization Screen 
+- Select action and Account
+- Load the Authorizations
+- Select the required field
+- Send Settlement event
+
 
 ## Projects
 
