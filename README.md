@@ -4,7 +4,7 @@
 
 - [Background](#background)
 - [Live App & Demo Details](#live-app--demo-details)
-- [Test Scenarios](#test)
+- [Test Scenario (Out of Box)](#test-scenario)
 - [Projects](#projects)
 - [Running locally](#running-locally)
 - [Run (.NET 10 SDK, PostgreSQL 14+)](#run-net-10-sdk-postgresql-14Run)
@@ -47,7 +47,10 @@ The application provides owner and operations personas:
 | Business User with OTP verification | Real Email Id required | Password required |
 
 
-## Test
+**Note**: The Background Worker Service is a paid feature on Render, so it is currently running locally. Payment processing may not complete successfully unless the Background Worker is running, as it is responsible for progressing payment statuses through the different stages of the payment lifecycle.
+
+
+## Test Scenario (Out of Box)
 
 ### Test scenario
 
@@ -58,12 +61,12 @@ Generate a card payment and verify the reject/return and reversal flows.
 - Add Payee Name as 
     - "REJECT" for Rejected payment
     - "RETURN" for Returned Payment
-    - In normal case enter as is
+- Send payment
 
 2. Generate a card payment using the Card Entry Screen
 - Go to Card Payment Entry Screen
 - Enter payment details
-- After some time card issuer bank will settle the payment
+- After some time card issuer bank will settle the payment 
 - Card entry will be shown on User's history
 
 3. Reverse the payment from the Card Authorization Screen.
