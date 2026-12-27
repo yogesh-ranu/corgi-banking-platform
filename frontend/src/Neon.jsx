@@ -1,8 +1,7 @@
 import { useState } from 'react'
 
-const assistantBaseUrl = (
-  import.meta.env.VITE_ASSISTANT_API_URL || '/assistant-api'
-).replace(/\/$/, '')
+const configuredAssistantUrl = import.meta.env.VITE_ASSISTANT_API_URL?.replace(/\/$/, '')
+const assistantBaseUrl = configuredAssistantUrl || (import.meta.env.DEV ? '/assistant-api' : '')
 
 export default function Neon() {
   const [open, setOpen] = useState(false)
@@ -16,6 +15,13 @@ export default function Neon() {
     event.preventDefault()
     const message = input.trim()
     if (!message || sending) return
+    if (!assistantBaseUrl) {
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', content: 'Neon is not configured for this environment. Set VITE_ASSISTANT_API_URL and redeploy.' },
+      ])
+      return
+    }
 
     setInput('')
     setSending(true)
@@ -29,8 +35,15 @@ export default function Neon() {
           history: messages.slice(-10).map(({ role, content }) => ({ role, content })),
         }),
       })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.detail || 'Neon could not answer right now.')
+      const text = await response.text()
+      let data
+      try {
+        data = text ? JSON.parse(text) : null
+      } catch {
+        throw new Error('Neon returned an empty or invalid response. Check the assistant deployment URL and service logs.')
+      }
+      if (!response.ok) throw new Error(data?.detail || 'Neon could not answer right now.')
+      if (!data?.reply) throw new Error('Neon returned an empty response.')
       setMessages((current) => [...current, { role: 'assistant', content: data.reply }])
     } catch (error) {
       setMessages((current) => [

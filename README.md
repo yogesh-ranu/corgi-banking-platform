@@ -156,6 +156,8 @@ The frontend proxies `/assistant-api` to `http://localhost:8000` by default. Neo
 - `OPENAI_MODEL` (optional, defaults to `gpt-4o-mini`)
 - `ALLOWED_ORIGINS` (comma-separated; defaults to `http://localhost:5173`)
 
+For a deployed frontend, set `VITE_ASSISTANT_API_URL` to the public FastAPI base URL when building the frontend. Set the FastAPI `ALLOWED_ORIGINS` environment variable to include the deployed frontend origin (for example, `https://your-app.example.com`) so browser CORS requests are accepted. The frontend does not default to `/assistant-api` in production because static hosting has no built-in proxy for that path.
+
 To build the assistant container from the backend directory:
 
 ```powershell
