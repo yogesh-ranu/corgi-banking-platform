@@ -16,7 +16,9 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; pa
 nav { display: flex; flex-wrap: wrap; gap: 1.25rem; flex: 1; }
 nav a { color: #fff; text-decoration: none; padding: .25rem 0; border-bottom: 3px solid transparent; }
 nav a.active { border-color: #6fd6bb; }
-header .sign-out { margin-left: auto; background: transparent; border: 1px solid #91aaa4; color: #fff; }
+header .header-actions { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
+header .welcome { white-space: nowrap; font-weight: 600; }
+header .sign-out { background: transparent; border: 1px solid #91aaa4; color: #fff; }
 header .sign-out:hover { background: #fff; color: var(--ink); }
 main { max-width: 62rem; margin: 0 auto; padding: 2rem 1.5rem; }
 main:not(.signin) {

@@ -101,7 +101,14 @@ public class AuthController(IConfiguration config, NeobankDbContext db,
 
     private string CreateToken(AppUser user)
     {
-        var claims = new List<Claim> { new("sub", user.Id.ToString()), new("role", user.Role) };
+        var userName = user.Email.Contains('@') ? user.Email.Split('@')[0] : user.Email;
+        var claims = new List<Claim>
+        {
+            new("sub", user.Id.ToString()),
+            new("role", user.Role),
+            new("email", user.Email),
+            new("name", userName)
+        };
         if (user.BusinessId is { } businessId) claims.Add(new("business_id", businessId.ToString()));
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
         var token = new JwtSecurityToken("neobank", "neobank", claims, expires: DateTime.UtcNow.AddHours(8),

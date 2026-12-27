@@ -36,9 +36,7 @@ function App() {
       <header>
         <Logo compact />
         <nav>{mine.map((p) => <NavLink key={p.path} to={p.path}>{p.name}</NavLink>)}</nav>
-        <button className="sign-out" type="button" onClick={() => { setToken(null); window.location.assign('/') }}>
-          Sign out
-        </button>
+        <HeaderActions user={user} />
       </header>
       <main>
         <Routes>
@@ -60,9 +58,7 @@ function OwnerApp({ user }) {
     <header>
       <Logo compact />
       {nav}
-      <button className="sign-out" type="button" onClick={() => { setToken(null); window.location.assign('/') }}>
-        Sign out
-      </button>
+      <HeaderActions user={user} />
     </header>
   )
 
@@ -99,6 +95,17 @@ function OwnerApp({ user }) {
         </Routes>
       </main>
     </>
+  )
+}
+
+function HeaderActions({ user }) {
+  return (
+    <div className="header-actions">
+      <span className="welcome">Welcome {user.name || 'User'}</span>
+      <button className="sign-out" type="button" onClick={() => { setToken(null); window.location.assign('/') }}>
+        Sign out
+      </button>
+    </div>
   )
 }
 

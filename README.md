@@ -61,6 +61,7 @@ Generate a card payment and verify the reject/return and reversal flows.
 - Add Payee Name as 
     - "REJECT" for Rejected payment
     - "RETURN" for Returned Payment
+- Fill all other details
 - Send payment
 
 2. Generate a card payment using the Card Entry Screen
@@ -74,7 +75,7 @@ Generate a card payment and verify the reject/return and reversal flows.
 - Go To Card Authorization Screen 
 - Select action and Account
 - Load the Authorizations
-- Select the required field
+- Fill all other details
 - Send Settlement event
 
 
