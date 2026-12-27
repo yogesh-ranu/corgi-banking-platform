@@ -86,6 +86,7 @@ Generate a card payment and verify the reject/return and reversal flows.
 | `backend/src/Neobank.Api` | HTTP API, authentication/authorization, controllers, Swagger, signed-provider ingress |
 | `backend/src/Neobank.Data` | EF Core entities/context, ledger operations, database functions/queries, shared domain data access |
 | `backend/src/Neobank.Worker` | Outbox dispatch and scheduled/status jobs: payments, holds, cards, incoming transfers, and monitoring |
+| `backend/ai-assistant` | Python FastAPI service for the Neon AI assistant |
 | `frontend` | Customer-owner and operations React UI |
 | `backend/tests` | Test-project location if present in the checkout |
 
@@ -137,6 +138,30 @@ npm run dev
 ```
 
 The Vite development server uses `http://localhost:5173` and proxies `/api` to `http://localhost:5082` unless `VITE_API_URL` is set.
+
+### Start the Neon assistant
+
+```powershell
+cd backend/ai-assistant
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+The frontend proxies `/assistant-api` to `http://localhost:8000` by default. Neon works with built-in navigation guidance when no provider credentials are configured. To use an OpenAI-compatible chat-completions provider, set:
+
+- `OPENAI_API_KEY`
+- `OPENAI_BASE_URL` (optional, defaults to `https://api.openai.com/v1`)
+- `OPENAI_MODEL` (optional, defaults to `gpt-4o-mini`)
+- `ALLOWED_ORIGINS` (comma-separated; defaults to `http://localhost:5173`)
+
+To build the assistant container from the backend directory:
+
+```powershell
+cd backend
+docker build -f Dockerfile.ai-assistant -t neobank-ai-assistant .
+```
 
 ### Build/verification commands
 

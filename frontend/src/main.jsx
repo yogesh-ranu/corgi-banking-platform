@@ -7,6 +7,7 @@ import SignIn from './pages/SignIn'
 import Logo from './Logo'
 import { Overview, Payments, Cards, CardPaymentEntry, Funding } from './pages/Owner'
 import { Applications, CardDemos, Cases, Corrections, Events, Reconcile } from './pages/Ops'
+import Neon from './Neon'
 import './styles.css'
 
 const reviewer = ['OPS_REVIEWER']
@@ -46,6 +47,7 @@ function App() {
           <Route path="*" element={<Navigate to={mine[0]?.path ?? '/'} replace />} />
         </Routes>
       </main>
+      <Neon />
     </>
   )
 }
@@ -63,22 +65,22 @@ function OwnerApp({ user }) {
   )
 
   if (!status.data && !status.error) {
-    return <>{header(null)}<main><p>Loading account status…</p></main></>
+    return <>{header(null)}<main><p>Loading account status…</p></main><Neon /></>
   }
 
   if (status.error) {
-    return <>{header(null)}<main><p className="notice bad" role="alert">{status.error.message}</p></main></>
+    return <>{header(null)}<main><p className="notice bad" role="alert">{status.error.message}</p></main><Neon /></>
   }
 
   const { businessStatus, accountReady } = status.data
   if (businessStatus === 'PENDING') {
-    return <>{header(null)}<main><h1>Account opening in progress</h1><p>Your application is under review. We’ll make account features available once approval is complete.</p></main></>
+    return <>{header(null)}<main><h1>Account opening in progress</h1><p>Your application is under review. We’ll make account features available once approval is complete.</p></main><Neon /></>
   }
   if (businessStatus === 'REJECTED') {
-    return <>{header(null)}<main><h1>Application not approved</h1><p>Your account application was not approved. Please contact bank for next steps.</p></main></>
+    return <>{header(null)}<main><h1>Application not approved</h1><p>Your account application was not approved. Please contact bank for next steps.</p></main><Neon /></>
   }
   if (businessStatus !== 'APPROVED' || !accountReady) {
-    return <>{header(null)}<main><h1>Account setup in progress</h1><p>Your application is approved and account setup is being completed.</p></main></>
+    return <>{header(null)}<main><h1>Account setup in progress</h1><p>Your application is approved and account setup is being completed.</p></main><Neon /></>
   }
 
   return (
@@ -94,6 +96,7 @@ function OwnerApp({ user }) {
           <Route path="*" element={<Navigate to={ownerPages[0]?.path ?? '/'} replace />} />
         </Routes>
       </main>
+      <Neon />
     </>
   )
 }

@@ -12,6 +12,10 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       proxy: {
         '/api': apiUrl,
+        '/assistant-api': {
+          target: env.VITE_ASSISTANT_DEV_URL || 'http://localhost:8000',
+          rewrite: (path) => path.replace(/^\/assistant-api/, ''),
+        },
       },
     },
   }
