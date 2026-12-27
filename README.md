@@ -23,17 +23,17 @@ The application provides owner and operations personas:
 
 ## Live app & Demo Details
 
-- Live app url : https://corgi-banking-platform-1.onrender.com (Render free tier: if it has been idle, the first request can take ~50 seconds to wake up)
+- Live app url : https://corgi-banking-platform-1.onrender.com (Render free tier: if it has been idle, the first request can take ~30 seconds to respond)
 
 - Demo video : https://docs.google.com/videos/d/1qcKqmWsyy2SaSPUjNLsqL_k1ubGmHALynxT76p9FHls/play?usp=sharing
 
-- Decision log: docs/Decisions.md 
+- Decision log: docs/adr/Decisions.md 
  
-- Architecture: architecture/corgi-banking-platform.svg
+- Architecture: docs/architecture/corgi-banking-platform.svg
 
-- Presentation Deck: docs/NeoBank-deck 
+- Presentation Deck: docs/architecture/NeoBank-deck 
 
-- Evidences from Sandbox: docs/StripeTransactions.png + docs/ResendEmail docs
+- Evidences from Sandbox: docs/evidences/Evidence1-StripeTransactions.png + docs/evidences/Evidence1-ResendEmail docs
 
 - Tech Stack: React + JavaScript + Vite + CSS · ASP.NET Core API + Worker + EF Core ·  PostgreSQL · JWT · Stripe + Resend
 
