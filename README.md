@@ -33,10 +33,6 @@ The application provides owner, merchant, and operations personas:
 - Demo video : https://docs.google.com/videos/d/1qcKqmWsyy2SaSPUjNLsqL_k1ubGmHALynxT76p9FHls/play?usp=sharing
 
 - Decision log: docs/adr/Decisions.md 
- 
-- Architecture: docs/architecture/corgi-banking-platform.svg
-
-- Presentation Deck: docs/architecture/NeoBank-deck 
 
 - Evidences from Sandbox: docs/evidences/Evidence1-StripeTransactions.png + docs/evidences/Evidence1-ResendEmail docs
 
@@ -50,7 +46,6 @@ The application provides owner, merchant, and operations personas:
 | Reviewer            | reviewer@neobank.local     | Password123! |
 | Approver            | approver@neobank.local     | Password123! |
 | Business User with OTP verification | Real Email Id required | Password required |
-
 
 
 **Note**: The Background Worker Service is a paid feature on Render, so it is currently running locally. Payment processing may not complete successfully unless the Background Worker is running, as it is responsible for progressing payment statuses through the different stages of the payment lifecycle.
@@ -98,8 +93,6 @@ Generate a card payment and verify the reject/return and reversal flows.
 | `backend/tests` | Test-project location if present in the checkout |
 
 The API and worker share `Neobank.Data`. The API is the synchronous product and integration boundary; the worker performs background and scheduled processing.
-
-The editable draw.io architecture diagram is available at [`architecture/corgi-banking-platform.drawio`](architecture/corgi-banking-platform.drawio).
 
 ## Running locally
 
@@ -180,25 +173,6 @@ npm --prefix frontend run build
 ```
 
 A clean build and test run should be performed in the target environment because the app status in this README is not a substitute for verification.
-
-
-## Run (.NET 10 SDK, PostgreSQL 14+)
-    createdb -U postgres neobank
-    psql -U postgres -d neobank -v ON_ERROR_STOP=1 -f db/schema.sql
-    psql -U postgres -d neobank -v ON_ERROR_STOP=1 -f db/seed.sql
-    dotnet build Neobank.slnx
-    dotnet run --project src/Neobank.Api
-    dotnet run --project src/Neobank.Worker
-
-Set the database password in both `appsettings.json` files.
-
-## Card flow
-1. `POST /api/integration/card-authorisations`
-   `{"cardToken":"<card.processor_token>","authRef":"A1","amountCents":8000,"merchant":"Shop"}`
-2. `POST /api/integration/events/processor` with type `card.settled`, data `auth_ref`, `settlement_ref`, `amount_cents`
-3. Same endpoint, type `card.settlement_reversed`, data `auth_ref`, `reversal_ref`, `amount_cents`
-
-Both need an `X-Signature` header (sign with `POST /api/dev/sign/processor`).
 
 ## Stripe account funding
 

@@ -278,13 +278,3 @@ Reviewer and approver capabilities are split according to route/UI role configur
 | ADR-019 | Run Neon as a separate Python/FastAPI AI assistant using an OpenAI-compatible Chat Completions provider. | Implemented | Keeps assistant concerns and provider integration outside the .NET API/worker and allows local fallback guidance without a provider key; production requires approval of provider, data handling, prompt/security controls, grounding, and operational safeguards. |
 | ADR-020 | Add a dedicated Merchant role for card payment entry and card authorization. | Implemented | Separates merchant card operations from owner and operations UI/API permissions; secure environment-specific credential provisioning and production lifecycle controls remain required. |
 
-### Items requiring explicit decision
-
-1. Which system owns database schema/migrations, and will migrations be EF migrations or SQL scripts?
-2. What are the authoritative reconciliation status/difference rules?
-3. Which card settlement/reversal edge cases are in scope, and how should partial reversals be represented?
-4. What retry, inbox/outbox, deduplication, and queue semantics are required for integrations?
-5. Which KYB, card issuer, bank, identity, payment, and key-management providers will be used in production?
-6. What refresh-token, revocation, MFA, OTP throttling, account lockout, and password policy behavior is required?
-7. What are the approved demonstration-to-production compliance, audit, retention, PCI, AML/fraud, and resilience controls?
-8. Which AI provider/model, data-retention policy, prompt and output controls, grounding approach, monitoring, fallback behavior, and cost/rate limits are approved for Neon?
