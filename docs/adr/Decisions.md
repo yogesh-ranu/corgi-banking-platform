@@ -8,7 +8,7 @@ This is a work trial (neobank platform) with an ASP.NET Core API, an ASP.NET Cor
 - [Implemented use cases](#implemented-use-cases)
 - [Assumptions](#assumptions)
 - [Frontend navigation](#frontend-navigation)
-- [Known limitations and gaps](#known-limitations-and-gaps)
+- [Known limitations and gaps](#known-demonstration-limitations-and-gaps)
 - [Decision log](#decision-log)
 
 ## Architecture
