@@ -3,6 +3,7 @@
 ## Contents
 
 - [Background](#background)
+- [Role Entitlements](#role-entitlements--personas)
 - [Live App & Demo Details](#live-app--demo-details)
 - [Test Scenario (Out of Box)](#test-scenario)
 - [Projects](#projects)
@@ -17,9 +18,10 @@
 
 Neobank is a banking application for demonstrating core neobank capabilities in a controlled development environment. It models the interaction between customer-facing account operations, operational review tools, external payment/funding providers, and background financial processing.
 
-The application provides owner, merchant, and operations personas:
 
-## Role Entitlements
+
+## Role Entitlements / Personas
+The application provides owner, merchant, and operations personas:
 - Account owners can apply for onboarding, sign in, view account status and balances, create payments, view card activity and fund an account through Stripe.
 - Merchant users can enter card payments and review or act on card authorizations.
 - Operations users can review onboarding applications, investigate and manage cases, perform maker-checker corrections, review card and integration events, and reconcile external records.
