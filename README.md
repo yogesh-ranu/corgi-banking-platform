@@ -41,10 +41,10 @@ The application provides owner, merchant, and operations personas:
 - Tech Stack: React + JavaScript + Vite + CSS · ASP.NET Core API + Worker + EF Core · PostgreSQL · JWT · Stripe + Resend · Python + FastAPI + Uvicorn · OpenAI-compatible Chat Completions (GPT-4o-mini default) + HTTPX
 
 #### Application credentials
-| Role                | Email                      | Password     |
+| Role                | Email                      | Password     | 
 |---------------------|----------------------------|--------------|
 | Business User/Owner | businessuser@neobank.local | Password123! |
-| Merchant            | Provisioned MERCHANT account | Deployment-specific |
+| Merchant            | merchant@neobank.local     | Password123! |
 | Reviewer            | reviewer@neobank.local     | Password123! |
 | Approver            | approver@neobank.local     | Password123! |
 | Business User with OTP verification | Real Email Id required | Password required |
