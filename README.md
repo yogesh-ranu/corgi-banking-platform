@@ -8,8 +8,6 @@
 - [Test Scenario (Out of Box)](#test-scenario)
 - [Projects](#projects)
 - [Running locally](#running-locally)
-- [Run (.NET 10 SDK, PostgreSQL 14+)](#run-net-10-sdk-postgresql-14Run)
-- [Card flow](#card-flow)
 - [Stripe account funding](#stripe-account-funding)
 - [Resend OTP login](#resend-otp-login)
 - [Known limitations and gaps](#known-limitations-and-gaps)
