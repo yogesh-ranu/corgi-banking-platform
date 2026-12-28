@@ -6,6 +6,10 @@ import { label } from './format'
 export function useApi(path, refreshMs) {
   const [state, setState] = useState({ data: null, error: null })
   const reload = useCallback(async () => {
+    if (!path) {
+      setState({ data: null, error: null })
+      return
+    }
     try {
       setState({ data: await api(path), error: null })
     } catch (error) {
@@ -15,6 +19,7 @@ export function useApi(path, refreshMs) {
 
   useEffect(() => {
     setState({ data: null, error: null })
+    if (!path) return
     reload()
     if (!refreshMs) return
     const timer = setInterval(reload, refreshMs)

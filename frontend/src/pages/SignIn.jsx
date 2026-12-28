@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api, setToken } from '../api'
+import { api, encodePassword, setToken } from '../api'
 import { Field, useAction } from '../ui'
 import Logo from '../Logo'
 
@@ -17,7 +17,7 @@ export default function SignIn({ onSignedIn }) {
       if (applying) {
         await api('/onboarding/applications', {
           method: 'POST',
-          body: { legalName: form.legalName, registrationNo: form.registrationNo, ownerEmail: form.email, password: form.password },
+          body: { legalName: form.legalName, registrationNo: form.registrationNo, ownerEmail: form.email, password: encodePassword(form.password) },
         })
         setForm({ email: '', password: '', otp: '', legalName: '', registrationNo: '' })
         setOtpSent(false)
@@ -26,12 +26,13 @@ export default function SignIn({ onSignedIn }) {
       }
       if (!otpSent) {
         try {
-          const requestResult = await api('/auth/otp/request', { method: 'POST', body: { email: form.email, password: form.password } })
+          const password = encodePassword(form.password)
+          const requestResult = await api('/auth/otp/request', { method: 'POST', body: { email: form.email, password } })
           if (!requestResult || typeof requestResult.otpRequired !== 'boolean') {
             throw new Error('The sign-in request returned an invalid response. Check that the API is running and responding successfully.')
           }
           if (requestResult.otpRequired === false) {
-            const { token } = await api('/auth/token', { method: 'POST', body: { email: form.email, password: form.password } })
+            const { token } = await api('/auth/token', { method: 'POST', body: { email: form.email, password } })
             setToken(token)
             onSignedIn()
             return

@@ -1,4 +1,4 @@
-# Corgi Work Trial 3 - Neobank Banking Platform
+# Work Trial 3 - Neobank Banking Platform
 
 ## Contents
 
@@ -17,9 +17,11 @@
 
 Corgi Neobank is a banking application for demonstrating core neobank capabilities in a controlled development environment. It models the interaction between customer-facing account operations, operational review tools, external payment/funding providers, and background financial processing.
 
-The application provides owner and operations personas:
+The application provides owner, merchant, and operations personas:
 
-- Account owners can apply for onboarding, sign in, view account status and balances, create payments, view card activity, enter card-payment demonstrations, and fund an account through Stripe.
+## Role Entitlements
+- Account owners can apply for onboarding, sign in, view account status and balances, create payments, view card activity and fund an account through Stripe.
+- Merchant users can enter card payments and review or act on card authorizations.
 - Operations users can review onboarding applications, investigate and manage cases, perform maker-checker corrections, review card and integration events, and reconcile external records.
 
 ## Live app & Demo Details
@@ -42,9 +44,11 @@ The application provides owner and operations personas:
 | Role                | Email                      | Password     |
 |---------------------|----------------------------|--------------|
 | Business User/Owner | businessuser@neobank.local | Password123! |
+| Merchant            | Provisioned MERCHANT account | Deployment-specific |
 | Reviewer            | reviewer@neobank.local     | Password123! |
 | Approver            | approver@neobank.local     | Password123! |
 | Business User with OTP verification | Real Email Id required | Password required |
+
 
 
 **Note**: The Background Worker Service is a paid feature on Render, so it is currently running locally. Payment processing may not complete successfully unless the Background Worker is running, as it is responsible for progressing payment statuses through the different stages of the payment lifecycle.
@@ -65,14 +69,15 @@ Generate a card payment and verify the reject/return and reversal flows.
 - Send payment
 
 2. Generate a card payment using the Card Entry Screen
+- Sign in with a provisioned `MERCHANT` account.
 - Go to Card Payment Entry Screen
 - Enter payment details
 - After some time card issuer bank will settle the payment 
 - Card entry will be shown on User's history
 
 3. Reverse the payment from the Card Authorization Screen.
-- Go to Reveiwer Portal 
-- Go To Card Authorization Screen 
+- Sign in with a provisioned `MERCHANT` account.
+- Go to Card Authorization Screen
 - Select action and Account
 - Load the Authorizations
 - Fill all other details
@@ -87,7 +92,7 @@ Generate a card payment and verify the reject/return and reversal flows.
 | `backend/src/Neobank.Data` | EF Core entities/context, ledger operations, database functions/queries, shared domain data access |
 | `backend/src/Neobank.Worker` | Outbox dispatch and scheduled/status jobs: payments, holds, cards, incoming transfers, and monitoring |
 | `backend/ai-assistant` | Python FastAPI service for the Neon AI assistant |
-| `frontend` | Customer-owner and operations React UI |
+| `frontend` | Customer-owner, merchant, and operations React UI |
 | `backend/tests` | Test-project location if present in the checkout |
 
 The API and worker share `Neobank.Data`. The API is the synchronous product and integration boundary; the worker performs background and scheduled processing.

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Neobank.Api.Controllers;
 
-[ApiController, Route("api/account"), Authorize(Roles = Roles.Owner)]
+[ApiController, Route("api/account"), Authorize(Roles = Roles.OwnerMerchant)]
 public class AccountController(NeobankDbContext db, LedgerService ledger, ICardIssuer issuer) : ControllerBase
 {
     public record PaymentRequest([Required] string PayeeName, [Required] string PayeeAccount,
@@ -10,14 +10,19 @@ public class AccountController(NeobankDbContext db, LedgerService ledger, ICardI
 
     private Task<Account?> MyAccount(CancellationToken ct)
     {
-        var businessId = User.BusinessId();
-        return db.Accounts.AsNoTracking().SingleOrDefaultAsync(a => a.BusinessId == businessId, ct);
+        var businessId = User.BusinessIdOrNull();
+        if (businessId is not { } id) return Task.FromResult<Account?>(null);
+        return db.Accounts.AsNoTracking().SingleOrDefaultAsync(a => a.BusinessId == id, ct);
     }
+
+    private Task<Account?> AccountById(long accountId, CancellationToken ct) =>
+        db.Accounts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == accountId, ct);
 
     [HttpGet("status")]
     public async Task<IActionResult> Status(CancellationToken ct)
     {
-        var businessId = User.BusinessId();
+        if (User.BusinessIdOrNull() is not { } businessId)
+            return Unauthorized("A business_id claim is required for owner account operations.");
         var business = await db.Businesses.AsNoTracking()
             .SingleOrDefaultAsync(b => b.Id == businessId, ct);
         if (business is null) return NotFound("Business not found");
@@ -132,13 +137,13 @@ public class AccountController(NeobankDbContext db, LedgerService ledger, ICardI
             .OrderByDescending(p => p.Id).Take(100).ToListAsync(ct));
     }
 
-    public record CardPaymentRequest([Required] string Merchant, [Range(1, 1_000_000_000_000)] long AmountCents,
-        string? Reference);
+    public record CardPaymentRequest([Range(1, 999999999999)] long AccountId, [Required] string Merchant,
+        [Range(1, 1_000_000_000_000)] long AmountCents, string? Reference);
 
     [HttpPost("card-payments")]
     public async Task<IActionResult> CreateCardPayment(CardPaymentRequest r, CancellationToken ct)
     {
-        if (await MyAccount(ct) is not { } account) return NotFound();
+        if (await AccountById(r.AccountId, ct) is not { } account) return NotFound();
         var reference = string.IsNullOrWhiteSpace(r.Reference)
             ? $"CARD-{Guid.NewGuid():N}"
             : r.Reference.Trim();
@@ -148,9 +153,14 @@ public class AccountController(NeobankDbContext db, LedgerService ledger, ICardI
     }
 
     [HttpGet("card-payments")]
-    public async Task<IActionResult> CardPayments(CancellationToken ct)
+    public async Task<IActionResult> CardPayments(CancellationToken ct, [FromQuery] long? accountId)
     {
-        if (await MyAccount(ct) is not { } account) return NotFound();
+        Account? account;
+        if (accountId.HasValue)
+            account = await AccountById(accountId.Value, ct);
+        else
+            account = await MyAccount(ct);
+        if (account is null) return NotFound();
         return Ok(await (from authorization in db.CardAuthorizations
                          join card in db.Cards on authorization.CardId equals card.Id
                          where card.AccountId == account.Id

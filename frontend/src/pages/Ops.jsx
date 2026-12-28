@@ -251,7 +251,7 @@ export function CardDemos({ user }) {
     })
   }
 
-  if (user.role !== 'OPS_REVIEWER') return <p className="notice bad">Reviewer role required.</p>
+  if (user.role !== 'MERCHANT') return <p className="notice bad">Merchant role required.</p>
 
   return (
     <>

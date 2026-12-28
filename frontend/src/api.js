@@ -33,6 +33,13 @@ export class ApiError extends Error {
   }
 }
 
+export function encodePassword(password) {
+  const bytes = new TextEncoder().encode(password)
+  let binary = ''
+  bytes.forEach((byte) => { binary += String.fromCharCode(byte) })
+  return btoa(binary)
+}
+
 export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   const token = getToken()
   let res

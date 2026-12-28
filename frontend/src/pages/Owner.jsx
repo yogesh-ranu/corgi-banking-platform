@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import { label, money, toCents, when } from '../format'
 import { Field, Load, Status, Table, useAction, useApi } from '../ui'
@@ -246,13 +246,20 @@ export function Cards() {
 }
 
 export function CardPaymentEntry() {
-  const payments = useApi('/account/card-payments', 5000)
+  const accounts = useApi('/ops/accounts')
+  const [accountId, setAccountId] = useState('')
+  const payments = useApi(accountId ? `/account/card-payments?accountId=${accountId}` : null, 5000)
   const [form, setForm] = useState({
     merchant: '',
     amount: '',
     reference: '',
   })
   const { busy, run, note } = useAction()
+
+  useEffect(() => {
+    setAccountId('')
+    setForm({ merchant: '', amount: '', reference: '' })
+  }, [])
 
   const bind = (name) => ({
     value: form[name],
@@ -263,6 +270,7 @@ export function CardPaymentEntry() {
   function submit(e) {
     e.preventDefault()
     run(async () => {
+      if (!accountId) throw new Error('Choose an account.')
       const amountCents = toCents(form.amount)
       if (!amountCents) throw new Error('Enter an amount above zero, such as 25.00.')
       if (!form.merchant.trim()) throw new Error('Enter a merchant.')
@@ -270,6 +278,7 @@ export function CardPaymentEntry() {
       await api('/account/card-payments', {
         method: 'POST',
         body: {
+          accountId: Number(accountId),
           merchant: form.merchant.trim(),
           amountCents,
           reference: form.reference.trim() || null,
@@ -285,6 +294,12 @@ export function CardPaymentEntry() {
     <>
       <h1>Card Payment Entry</h1>
       <form onSubmit={submit}>
+        <label className="field">Account
+          <select value={accountId} onChange={(e) => setAccountId(e.target.value)} disabled={busy}>
+            <option value="">Choose an account</option>
+            {accounts.data?.map((a) => <option key={a.id} value={a.id}>{a.legalName}</option>)}
+          </select>
+        </label>
         <Field title="Merchant" {...bind('merchant')} />
         <Field title="Amount ($)" inputMode="decimal" {...bind('amount')} />
         <Field title="Reference (optional)" required={false} {...bind('reference')} />

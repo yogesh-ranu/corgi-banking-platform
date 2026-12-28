@@ -3,38 +3,43 @@ using System.Text.Json;
 
 namespace Neobank.Api.Controllers;
 
-[ApiController, Route("api/ops"), Authorize(Roles = Roles.Ops)]
+[ApiController, Route("api/ops")]
 public class OperationsController(NeobankDbContext db, LedgerService ledger) : ControllerBase
 {
     public record ProposeRequest(long CaseId, long AccountId, long AmountCents, [Required] string Reason);
     public record ExternalRecordDto([Required] string RecordType, [Required] string ExternalRef, long AmountCents, DateOnly RecordDate);
     public record ImportRequest([Required] string SourceFile, [Required, MinLength(1)] List<ExternalRecordDto> Records);
 
-    [HttpGet("cases")]
+    [HttpGet("cases"), Authorize(Roles = Roles.Ops)]
     public async Task<IActionResult> Cases(CancellationToken ct, string status = "OPEN") =>
         Ok(await db.Cases.Where(c => c.Status == status).OrderBy(c => c.Id).Take(200).ToListAsync(ct));
 
-    [HttpGet("card-authorizations/{accountId:long}"), Authorize(Roles = Roles.Reviewer)]
-    public async Task<IActionResult> CardAuthorizations(long accountId, CancellationToken ct) =>
-        Ok(await (from authorization in db.CardAuthorizations
-                  join card in db.Cards on authorization.CardId equals card.Id
-                  where card.AccountId == accountId
-                  orderby authorization.Id descending
-                  select new
-                  {
-                      authorization.Id,
-                      authorization.AuthRef,
-                      authorization.Merchant,
-                      authorization.AmountCents,
-                      authorization.SettledCents,
-                      authorization.Status,
-                      authorization.CreatedAt
-                  }).Take(100).ToListAsync(ct));
+    [HttpGet("card-authorizations/{accountId:long}"), Authorize(Roles = Roles.Merchant)]
+    public async Task<IActionResult> CardAuthorizations(long accountId, CancellationToken ct)
+    {
+        if (!await db.Accounts.AsNoTracking().AnyAsync(a => a.Id == accountId, ct))
+            return NotFound();
+
+        return Ok(await (from authorization in db.CardAuthorizations
+                         join card in db.Cards on authorization.CardId equals card.Id
+                         where card.AccountId == accountId
+                         orderby authorization.Id descending
+                         select new
+                         {
+                             authorization.Id,
+                             authorization.AuthRef,
+                             authorization.Merchant,
+                             authorization.AmountCents,
+                             authorization.SettledCents,
+                             authorization.Status,
+                             authorization.CreatedAt
+                         }).Take(100).ToListAsync(ct));
+    }
 
     public record DummyCardActionRequest([Required] string AuthRef, [Required] string Action,
         string? SettlementRef, string? ReversalRef, long AmountCents, string? Target);
 
-    [HttpPost("dummy-card-events"), Authorize(Roles = Roles.Reviewer)]
+    [HttpPost("dummy-card-events"), Authorize(Roles = Roles.Merchant)]
     public async Task<IActionResult> SendDummyCardAction(DummyCardActionRequest r, CancellationToken ct)
     {
         if (r.AmountCents <= 0)
@@ -45,7 +50,6 @@ public class OperationsController(NeobankDbContext db, LedgerService ledger) : C
         var authorization = await db.CardAuthorizations.AsNoTracking()
             .SingleOrDefaultAsync(a => a.AuthRef == r.AuthRef, ct);
         if (authorization is null) return NotFound("Authorization not found.");
-
         if (r.Action == "SETTLEMENT")
         {
             // if (authorization.Status != "APPROVED")
@@ -209,7 +213,7 @@ public class OperationsController(NeobankDbContext db, LedgerService ledger) : C
     }
 
     /// <summary>Raw event, processing result and resulting ledger entries together.</summary>
-    [HttpGet("events/{provider}/{eventId}")]
+    [HttpGet("events/{provider}/{eventId}"), Authorize(Roles = Roles.Ops)]
     public async Task<IActionResult> Investigate(string provider, string eventId, CancellationToken ct)
     {
         var ev = await db.InboundEvents.AsNoTracking()

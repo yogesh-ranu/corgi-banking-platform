@@ -11,6 +11,8 @@ public class OnboardingController(NeobankDbContext db, LedgerService ledger, ICa
     [HttpPost("applications"), AllowAnonymous]
     public async Task<IActionResult> Apply(ApplyRequest r, CancellationToken ct)
     {
+        var password = PasswordPayload.Decode(r.Password);
+        if (password is null) return BadRequest("Invalid password payload.");
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var business = new Business { LegalName = r.LegalName, RegistrationNo = r.RegistrationNo };
         db.Businesses.Add(business);
@@ -18,7 +20,7 @@ public class OnboardingController(NeobankDbContext db, LedgerService ledger, ICa
         db.Users.Add(new AppUser
         {
             Email = r.OwnerEmail,
-            PasswordHash = PasswordHasher.Hash(r.Password),
+            PasswordHash = PasswordHasher.Hash(password),
             Role = Roles.Owner,
             BusinessId = business.Id
         });

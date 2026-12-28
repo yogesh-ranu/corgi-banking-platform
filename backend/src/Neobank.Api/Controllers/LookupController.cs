@@ -2,25 +2,31 @@ namespace Neobank.Api.Controllers;
 using System.Text.Json;
 
 /// <summary>Read-only lists used by the web app.</summary>
-[ApiController, Route("api"), Authorize(Roles = Roles.Ops)]
+[ApiController, Route("api")]
 public class LookupController(NeobankDbContext db) : ControllerBase
 {
-    [HttpGet("onboarding/applications")]
+    [HttpGet("onboarding/applications"), Authorize(Roles = Roles.Ops)]
     public async Task<IActionResult> Applications(CancellationToken ct) =>
         Ok(await db.Businesses.Where(b => b.KybStatus == "PENDING").OrderBy(b => b.Id).Take(200).ToListAsync(ct));
 
-    [HttpGet("ops/accounts")]
-    public async Task<IActionResult> Accounts(CancellationToken ct) =>
-        Ok(await (from a in db.Accounts
-                  join b in db.Businesses on a.BusinessId equals b.Id
-                  orderby b.LegalName
-                  select new { a.Id, b.LegalName }).ToListAsync(ct));
+    [HttpGet("ops/accounts"), Authorize(Roles = Roles.OpsMerchant)]
+    public async Task<IActionResult> Accounts(CancellationToken ct)
+    {
+        var query = from a in db.Accounts
+                    join b in db.Businesses on a.BusinessId equals b.Id
+                    select new { AccountId = a.Id, b.LegalName, BusinessId = b.Id };
 
-    [HttpGet("ops/corrections")]
+        return Ok(await query
+            .OrderBy(x => x.LegalName)
+            .Select(x => new { Id = x.AccountId, x.LegalName })
+            .ToListAsync(ct));
+    }
+
+    [HttpGet("ops/corrections"), Authorize(Roles = Roles.Ops)]
     public async Task<IActionResult> Corrections(CancellationToken ct) =>
         Ok(await db.Corrections.OrderByDescending(c => c.Id).Take(100).ToListAsync(ct));
 
-    [HttpGet("ops/events")]
+    [HttpGet("ops/events"), Authorize(Roles = Roles.Ops)]
     public async Task<IActionResult> Events(CancellationToken ct)
     {
         var events = await db.InboundEvents

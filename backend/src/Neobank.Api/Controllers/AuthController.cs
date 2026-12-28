@@ -19,9 +19,11 @@ public class AuthController(IConfiguration config, NeobankDbContext db,
     [HttpPost("otp/request")]
     public async Task<IActionResult> RequestOtp(OtpRequest request, CancellationToken ct)
     {
+        var password = PasswordPayload.Decode(request.Password);
+        if (password is null) return BadRequest("Invalid password payload.");
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == request.Email, ct);
         if (user is null) return NotFound();
-        if (!PasswordHasher.Verify(request.Password, user.PasswordHash)) return Unauthorized();
+        if (!PasswordHasher.Verify(password, user.PasswordHash)) return Unauthorized();
 
         var otpEnabled = config.GetValue("Authentication:OtpEnabled", true);
         var skipOtpForLocalEmails = config.GetValue("Authentication:SkipOtpForLocalEmails", false);
@@ -92,9 +94,11 @@ public class AuthController(IConfiguration config, NeobankDbContext db,
     [HttpPost("token")]
     public async Task<IActionResult> Token(TokenRequest request)
     {
+        var password = PasswordPayload.Decode(request.Password);
+        if (password is null) return BadRequest("Invalid password payload.");
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == request.Email);
         if (user is null) return NotFound();
-        if (!PasswordHasher.Verify(request.Password, user.PasswordHash)) return Unauthorized();
+        if (!PasswordHasher.Verify(password, user.PasswordHash)) return Unauthorized();
 
         return Ok(new { token = CreateToken(user) });
     }

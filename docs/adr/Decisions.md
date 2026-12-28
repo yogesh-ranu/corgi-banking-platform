@@ -59,8 +59,8 @@ A strict Clean Architecture organization would add explicit Application and Doma
 The frontend is a React single-page application built with Vite:
 
 - **Framework and routing:** React 19, React DOM, and React Router are used for application navigation and role-based route selection.
-- **Entry point:** `frontend/src/main.jsx` creates the React root, configures `BrowserRouter`, defines owner/operations routes, and handles signed-in versus sign-in application state.
-- **Pages:** `frontend/src/pages/Owner.jsx` contains owner balance, payments, cards, card-payment-entry, and funding views; `frontend/src/pages/Ops.jsx` contains applications, cases, corrections, card demos, events, and reconciliation views.
+- **Entry point:** `frontend/src/main.jsx` creates the React root, configures `BrowserRouter`, defines owner, merchant, and operations routes, and handles signed-in versus sign-in application state.
+- **Pages:** `frontend/src/pages/Owner.jsx` contains owner balance, payments, cards, and funding views plus the card-payment-entry component used by the merchant role; `frontend/src/pages/Ops.jsx` contains operations applications, cases, corrections, events, reconciliation, and card demos used by the merchant role.
 - **API integration:** `frontend/src/api.js` centralizes the API base URL, session-storage JWT handling, bearer-header construction, fetch/error handling, and 401 logout behavior.
 - **Shared UI/state hooks:** `frontend/src/ui.jsx` provides shared loading, table, field, status, and action helpers plus `useApi` for loading and optional refresh.
 - **Authentication/navigation:** The JWT is decoded in the browser to obtain the role and subject, and route visibility is filtered by role. Server-side authorization remains the security boundary.
@@ -196,7 +196,7 @@ The following assumptions are used by this POC documentation and should be valid
 - Local development uses the API on `http://localhost:5082`, the Vite UI on `http://localhost:5173`, and the Vite `/api` proxy by default.
 - The repository is a POC intended for controlled demonstration/development, not production deployment.
 - KYB review, card issuance/authorization, processor events, bank/payment behavior, OTP delivery, and funding dependencies may be mocked or controlled by fake/development implementations.
-- Owner, operations reviewer, operations approver, and other operations roles are sufficient for the POC authorization model; production role granularity is not defined.
+- Owner, Merchant, operations reviewer, operations approver, and other operations roles are sufficient for the POC authorization model; production role granularity is not defined.
 - An approved application creates or repairs the account/card setup and is sufficient for the POC account-ready gate.
 - Incoming, held, pending-payment, and recorded funds follow the POC's balance model and should not be interpreted as legal or regulatory ledger guidance.
 - Provider and Stripe events can be signed/verified using configured development secrets, and event processing is sufficient for POC demonstration.
@@ -218,17 +218,24 @@ The following assumptions are used by this POC documentation and should be valid
 - **Balance**: account status and balance
 - **Payments**: create/list payments
 - **Card Activity**: card timeline
-- **Card Payment entry**: create card-payment demo
 - **Fund Account**: Stripe Checkout funding
 
 Owner features are shown only after the application is approved and an account is ready.
+
+### Merchant
+
+- **Card Payment Entry**: create card-payment demonstrations
+- **Card Authorization**: review and act on card authorizations
+
+The Merchant role is assigned the `MERCHANT` JWT role and is authorized for the
+merchant-only frontend routes and corresponding API operations. Merchant
+credentials are environment-specific and should be provisioned securely.
 
 ### Operations
 
 - **Applications**: onboarding review
 - **Cases**: case operations
 - **Corrections**: maker-checker corrections
-- **Card Authorization**: card demos
 - **Events**: inbound event detail
 - **Reconcile**: external-record import
 
@@ -273,6 +280,7 @@ Reviewer and approver capabilities are split according to route/UI role configur
 | ADR-017 | Keep database provisioning artifacts out-of-repository in this checkout. | Observed gap | No migration/schema/seed scripts are present, so repeatable environment setup is blocked; resolution is required. |
 | ADR-018 | Treat environment-specific credentials as sensitive and outside source control. | Required follow-up | Existing environment configuration should be audited, credentials rotated if real/exposed, and secrets moved to secure configuration. |
 | ADR-019 | Run Neon as a separate Python/FastAPI AI assistant using an OpenAI-compatible Chat Completions provider. | Implemented POC | Keeps assistant concerns and provider integration outside the .NET API/worker and allows local fallback guidance without a provider key; production requires approval of provider, data handling, prompt/security controls, grounding, and operational safeguards. |
+| ADR-020 | Add a dedicated Merchant role for card payment entry and card authorization. | Implemented POC | Separates merchant card operations from owner and operations UI/API permissions; secure environment-specific credential provisioning and production lifecycle controls remain required. |
 
 ### Items requiring explicit decision
 

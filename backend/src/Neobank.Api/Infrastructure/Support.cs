@@ -9,9 +9,12 @@ namespace Neobank.Api.Infrastructure;
 public static class Roles
 {
     public const string Owner = "OWNER";
+    public const string Merchant = "MERCHANT";
     public const string Reviewer = "OPS_REVIEWER";
     public const string Approver = "OPS_APPROVER";
     public const string Ops = Reviewer + "," + Approver;
+    public const string OpsMerchant = Ops + "," + Merchant;
+    public const string OwnerMerchant = Owner + "," + Merchant;
 }
 
 public static class PasswordHasher
@@ -46,10 +49,30 @@ public static class PasswordHasher
     }
 }
 
+public static class PasswordPayload
+{
+    // Base64 is obfuscation, not encryption or a substitute for HTTPS/TLS.
+    public static string? Decode(string encodedPassword)
+    {
+        try
+        {
+            return Encoding.UTF8.GetString(Convert.FromBase64String(encodedPassword));
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}
+
 public static class UserClaims
 {
     public static long UserId(this ClaimsPrincipal user) => long.Parse(user.FindFirstValue("sub")!);
-    public static long BusinessId(this ClaimsPrincipal user) => long.Parse(user.FindFirstValue("business_id")!);
+    public static long? BusinessIdOrNull(this ClaimsPrincipal user) =>
+        long.TryParse(user.FindFirstValue("business_id"), out var businessId) ? businessId : null;
+    public static long BusinessId(this ClaimsPrincipal user) =>
+        user.BusinessIdOrNull()
+        ?? throw new InvalidOperationException("The authenticated user has no valid business_id claim.");
 }
 
 public class DbExceptionHandler(ILogger<DbExceptionHandler> logger) : IExceptionHandler

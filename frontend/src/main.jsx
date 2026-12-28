@@ -16,12 +16,12 @@ const pages = [
   { path: '/overview', name: 'Balance', roles: ['OWNER'], el: <Overview /> },
   { path: '/payments', name: 'Payments', roles: ['OWNER'], el: <Payments /> },
   { path: '/cards', name: 'Card Activity', roles: ['OWNER'], el: <Cards /> },
-  { path: '/card-payment-entry', name: 'Card Payment Entry', roles: ['OWNER'], el: <CardPaymentEntry /> },
   { path: '/funding', name: 'Fund Account', roles: ['OWNER'], el: <Funding /> },
+  { path: '/card-payment-entry', name: 'Card Payment Entry', roles: ['MERCHANT'], el: <CardPaymentEntry /> },
   { path: '/applications', name: 'Applications', roles: reviewer, el: <Applications /> },
   { path: '/cases', name: 'Cases', roles: ops, el: <Cases /> },
   { path: '/corrections', name: 'Corrections', roles: ops, el: <Corrections /> },
-  { path: '/card-demos', name: 'Card Authorization', roles: reviewer, el: <CardDemos /> },
+  { path: '/card-demos', name: 'Card Authorization', roles: ['MERCHANT'], el: <CardDemos /> },
   { path: '/events', name: 'Events', roles: ops, el: <Events /> },
   { path: '/reconcile', name: 'Reconcile', roles: reviewer, el: <Reconcile /> }
   ]
