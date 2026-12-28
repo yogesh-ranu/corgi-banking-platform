@@ -1,4 +1,4 @@
-# Corgi Banking Platform (Neobank Work Trial) Decision Log
+# Banking Platform (Neobank Work Trial) Decision Log
 
 This is a work trial (neobank platform) with an ASP.NET Core API, an ASP.NET Core worker, a PostgreSQL-backed EF Core data layer, a React/Vite operations and customer UI, and the Neon AI assistant.
 
@@ -13,29 +13,25 @@ This is a work trial (neobank platform) with an ASP.NET Core API, an ASP.NET Cor
 
 ## Architecture
 
-```text
-React/Vite frontend
-        |
-        | /api through Vite proxy (development)
-        v
-ASP.NET Core Neobank.Api
-        |             |
-        | EF Core     | Stripe / Resend / signed providers
-        v             v
-Neobank.Data  external services and providers
-        ^
-        | EF Core
-ASP.NET Core Neobank.Worker
+```mermaid
+flowchart TD
+    FE["React/Vite frontend"]
+    API["Neobank.Api<br/>ASP.NET Core"]
+    AI["Neon AI assistant<br/>Python/FastAPI"]
+    DATA["Neobank.Data"]
+    WORKER["Neobank.Worker<br/>ASP.NET Core"]
+    EXT["External services and providers"]
+    PROVIDER["Configured AI provider"]
 
-React/Vite frontend
-        |
-        | /assistant-api (development) or VITE_ASSISTANT_API_URL
-        v
-Python/FastAPI Neon AI assistant
-        |
-        | OpenAI-compatible Chat Completions API
-        v
-Configured AI provider
+    FE -->|"/api via Vite proxy (development)"| API
+    FE -->|"/assistant-api (development) or VITE_ASSISTANT_API_URL"| AI
+    API -->|"EF Core"| DATA
+    API -->|"Stripe / Resend / signed providers"| EXT
+    WORKER -->|"EF Core"| DATA
+    AI -->|"OpenAI-compatible Chat Completions API"| PROVIDER
+
+    classDef external fill:#eeeeee,stroke:#777777,color:#222222
+    class EXT,PROVIDER external
 ```
 
 ### Backend architecture
@@ -100,7 +96,7 @@ Primary endpoints: `GET /api/account/status`, `GET /api/account/balance`, `GET /
 
 ### 4. Balance and available-funds calculation
 
-The UI/API reports recorded, held, pending-payment, available, and incoming-pending amounts. The POC available-balance explanation is:
+The UI/API reports recorded, held, pending-payment, available, and incoming-pending amounts. The demonstration available-balance explanation is:
 
 ```text
 available = recorded balance - active card holds - pending payments
@@ -112,7 +108,7 @@ Incoming pending funds are not available until they clear.
 
 - A customer submits a payee name/account and amount.
 - The request requires `Idempotency-Key`.
-- The POC creates and records a payment and exposes it for subsequent status/history views.
+- The demonstration creates and records a payment and exposes it for subsequent status/history views.
 
 Primary endpoints: `POST /api/account/payments`, `GET /api/account/payments`.
 
@@ -148,7 +144,7 @@ Primary endpoints: `POST /api/account/funding/checkout`, `POST /api/stripe/webho
 - Event payloads are processed through the ledger.
 - Processing failures can open an operations case with event context.
 
-The POC supports processor card event ingress and bank/transfer/payment event ingress on `POST /api/integration/events/{provider}`.
+The demonstration supports processor card event ingress and bank/transfer/payment event ingress on `POST /api/integration/events/{provider}`.
 
 ### 9. Operations cases
 
@@ -170,7 +166,7 @@ Primary endpoints: `POST /api/ops/corrections`, `POST /api/ops/corrections/{id}/
 ### 11. Reconciliation
 
 - A reviewer imports external records from a named source file.
-- The POC stores external records and invokes reconciliation to return differences.
+- The demonstration stores external records and invokes reconciliation to return differences.
 - A source-file name may not be imported more than once.
 
 Primary endpoint: `POST /api/ops/reconciliations`.
@@ -188,25 +184,25 @@ The worker hosts services for:
 
 ## Assumptions
 
-The following assumptions are used by this POC documentation and should be validated against product and compliance requirements:
+The following assumptions are used by this documentation and should be validated against product and compliance requirements:
 
 - PostgreSQL is the supported relational database and an existing schema compatible with the EF Core model is available.
 - Monetary API fields are represented as integer cents and, in the implemented funding and card flows, use USD.
 - The API and worker connect to the same logical Neobank database/schema.
 - Local development uses the API on `http://localhost:5082`, the Vite UI on `http://localhost:5173`, and the Vite `/api` proxy by default.
-- The repository is a POC intended for controlled demonstration/development, not production deployment.
+- The repository is intended for controlled demonstration/development, not production deployment.
 - KYB review, card issuance/authorization, processor events, bank/payment behavior, OTP delivery, and funding dependencies may be mocked or controlled by fake/development implementations.
-- Owner, Merchant, operations reviewer, operations approver, and other operations roles are sufficient for the POC authorization model; production role granularity is not defined.
-- An approved application creates or repairs the account/card setup and is sufficient for the POC account-ready gate.
-- Incoming, held, pending-payment, and recorded funds follow the POC's balance model and should not be interpreted as legal or regulatory ledger guidance.
-- Provider and Stripe events can be signed/verified using configured development secrets, and event processing is sufficient for POC demonstration.
-- Idempotency and deduplication are demonstrated within the POC where implemented, but durable end-to-end guarantees are not assumed.
-- Integration event processing is synchronous and in-process for this POC rather than guaranteed by a durable message broker.
-- The fake bank is run within the POC worker process and its in-memory state is not persistent across restarts.
+- Owner, Merchant, operations reviewer, operations approver, and other operations roles are sufficient for the demonstration authorization model; production role granularity is not defined.
+- An approved application creates or repairs the account/card setup and is sufficient for the demonstration account-ready gate.
+- Incoming, held, pending-payment, and recorded funds follow the demonstration balance model and should not be interpreted as legal or regulatory ledger guidance.
+- Provider and Stripe events can be signed/verified using configured development secrets, and event processing is sufficient for the demonstration.
+- Idempotency and deduplication are demonstrated where implemented, but durable end-to-end guarantees are not assumed.
+- Integration event processing is synchronous and in-process for this demonstration rather than guaranteed by a durable message broker.
+- The fake bank is run within the demonstration worker process and its in-memory state is not persistent across restarts.
 - Database migrations/schema/seed scripts are supplied by an external environment or must be added to the repository before repeatable setup can be assumed.
 - Environment-specific credentials are not production secrets and must be replaced or removed before deployment.
 - The Neon AI assistant uses an OpenAI-compatible provider when `OPENAI_API_KEY` is configured; `openrouter/free` is the default model and the service falls back to local navigation guidance without a key.
-- Neon is a POC guidance/chat assistant and is not assumed to execute banking actions or have direct account/ledger access.
+- Neon is a demonstration guidance/chat assistant and is not assumed to execute banking actions or have direct account/ledger access.
 - No clean build, test suite, security review, penetration test, or production resilience test is assumed unless independently run and documented.
 
 ## Frontend navigation
@@ -241,46 +237,46 @@ credentials are environment-specific and should be provisioned securely.
 
 Reviewer and approver capabilities are split according to route/UI role configuration.
 
-## Known POC limitations and gaps
+## Known demonstration limitations and gaps
 
 - KYB, card issuer, and bank integrations are fake implementations.
 - The fake bank is in-memory and can lose payment state on worker restart; payments submitted before restart can remain pending.
 - Integration events are processed in request/webhook handling; this is not a durable message queue architecture.
 - Correlation IDs are returned/generated at the API boundary and are not established as an API-to-worker propagation contract.
 - Development OTP and signing helpers are not production identity or key-management services.
-- Neon provider responses are dependent on external AI availability and are not audited as financial advice or transaction instructions; the POC does not establish prompt/data-retention, prompt-injection, grounding, or provider-security controls.
+- Neon provider responses are dependent on external AI availability and are not audited as financial advice or transaction instructions; the demonstration does not establish prompt/data-retention, prompt-injection, grounding, or provider-security controls.
 - Neon may provide fallback navigation guidance when no AI provider key is configured, but it does not execute account operations or call the Neobank API directly.
-- Onboarding applications are open to anonymous callers and have no POC rate limiting.
-- The fake/POC behavior and database schema should not be assumed to satisfy production financial, KYC/KYB, PCI, AML, fraud, audit, retention, or resilience requirements.
+- Onboarding applications are open to anonymous callers and have no demonstration rate limiting.
+- The fake/demonstration behavior and database schema should not be assumed to satisfy production financial, KYC/KYB, PCI, AML, fraud, audit, retention, or resilience requirements.
 - No database migration/schema/seed scripts are included in this checkout.
-- Reconciliation imports external records and calculates differences, but the POC does not implement every status-difference check described in any external design document.
+- Reconciliation imports external records and calculates differences, but the demonstration does not implement every status-difference check described in any external design document.
 - Where an external design document differs from implementation/schema behavior, implementation/schema behavior is not automatically authoritative; those differences need an explicit product and compliance decision.
-- The POC README previously stated a full build/test run; no such result is claimed here.
+- The README previously stated a full build/test run; no such result is claimed here.
 
 ## Decision log
 
 | ID | Decision | Status | Rationale / consequence |
 | --- | --- | --- | --- |
-| ADR-001 | Use ASP.NET Core API, worker, EF Core, and React/Vite. | Implemented | Separates user/integration ingress, background processing, shared data access, and UI for the POC. |
+| ADR-001 | Use ASP.NET Core API, worker, EF Core, and React/Vite. | Implemented | Separates user/integration ingress, background processing, shared data access, and UI for the demonstration. |
 | ADR-002 | Share `Neobank.Data` and PostgreSQL between API and worker. | Implemented | Provides a single EF Core model and ledger/data access layer; deployments must manage schema ownership and migration coordination. |
 | ADR-003 | Keep onboarding as pending → approved/rejected. | Implemented | Models an application gate and prevents owner features until approval/account readiness. |
-| ADR-004 | Use password verification plus optional Resend OTP for development sign-in. | Implemented POC | Adds a second factor to the development flow; OTP and delivery configuration are not production identity infrastructure. |
-| ADR-005 | Issue short-lived JWTs with issuer/audience/role/business claims. | Implemented POC | Enables route authorization and owner business scoping; key rotation, refresh, revocation, and MFA lifecycle remain production concerns. |
+| ADR-004 | Use password verification plus optional Resend OTP for development sign-in. | Implemented | Adds a second factor to the development flow; OTP and delivery configuration are not production identity infrastructure. |
+| ADR-005 | Issue short-lived JWTs with issuer/audience/role/business claims. | Implemented | Enables route authorization and owner business scoping; key rotation, refresh, revocation, and MFA lifecycle remain production concerns. |
 | ADR-006 | Use Stripe only for account funding, not purchases or outbound payments. | Implemented | Keeps card purchases and outbound payment flows on processor/bank integrations instead of conflating Stripe with account operations. |
 | ADR-007 | Record Stripe funding pending and post ledger funds only after signed successful webhook events. | Implemented | Avoids treating Checkout initiation as payment; webhook signature and event handling are required. |
-| ADR-008 | Use signed processor/bank integration ingress. | Implemented POC | Adds provider authentication and request verification; development signing helper and secrets are not production key management. |
-| ADR-009 | Process integration events synchronously in request/webhook handling. | Implemented POC | Simpler for the POC, but not a durable or independently retryable queue architecture. |
-| ADR-010 | Use card holds and account balance components for available-funds calculation. | Implemented POC | Available funds exclude active holds and pending payments; incoming pending funds remain unavailable until clear. |
-| ADR-011 | Require an idempotency key for outbound payment creation. | Implemented POC | Provides a client key for repeat-safe payment requests; end-to-end retry semantics should be verified and hardened for production. |
-| ADR-012 | Support reviewer/approver maker-checker correction flow. | Implemented POC | Separates proposal and approval/rejection; role and audit controls need production review. |
-| ADR-013 | Store external reconciliation records per source-file import. | Implemented POC | Prevents the same source file from being imported twice; reconciliation difference semantics remain incomplete/proprietary. |
-| ADR-014 | Use fake KYB, card issuer, and bank implementations. | Implemented POC | Makes the POC runnable without regulated or external providers, but behavior is not production-equivalent. |
+| ADR-008 | Use signed processor/bank integration ingress. | Implemented | Adds provider authentication and request verification; development signing helper and secrets are not production key management. |
+| ADR-009 | Process integration events synchronously in request/webhook handling. | Implemented | Simpler for the demonstration, but not a durable or independently retryable queue architecture. |
+| ADR-010 | Use card holds and account balance components for available-funds calculation. | Implemented | Available funds exclude active holds and pending payments; incoming pending funds remain unavailable until clear. |
+| ADR-011 | Require an idempotency key for outbound payment creation. | Implemented | Provides a client key for repeat-safe payment requests; end-to-end retry semantics should be verified and hardened for production. |
+| ADR-012 | Support reviewer/approver maker-checker correction flow. | Implemented | Separates proposal and approval/rejection; role and audit controls need production review. |
+| ADR-013 | Store external reconciliation records per source-file import. | Implemented | Prevents the same source file from being imported twice; reconciliation difference semantics remain incomplete/proprietary. |
+| ADR-014 | Use fake KYB, card issuer, and bank implementations. | Implemented | Makes the demonstration runnable without regulated or external providers, but behavior is not production-equivalent. |
 | ADR-015 | Add an API response `X-Correlation-ID` and development logging scope. | Partial | Useful request tracing; propagation to worker/provider calls and durable tracing is not established. |
-| ADR-016 | Use CORS permissive policy in the POC API. | Implemented POC | Simplifies local cross-origin development; production must allow-list origins and methods/headers. |
+| ADR-016 | Use CORS permissive policy in the demonstration API. | Implemented | Simplifies local cross-origin development; production must allow-list origins and methods/headers. |
 | ADR-017 | Keep database provisioning artifacts out-of-repository in this checkout. | Observed gap | No migration/schema/seed scripts are present, so repeatable environment setup is blocked; resolution is required. |
 | ADR-018 | Treat environment-specific credentials as sensitive and outside source control. | Required follow-up | Existing environment configuration should be audited, credentials rotated if real/exposed, and secrets moved to secure configuration. |
-| ADR-019 | Run Neon as a separate Python/FastAPI AI assistant using an OpenAI-compatible Chat Completions provider. | Implemented POC | Keeps assistant concerns and provider integration outside the .NET API/worker and allows local fallback guidance without a provider key; production requires approval of provider, data handling, prompt/security controls, grounding, and operational safeguards. |
-| ADR-020 | Add a dedicated Merchant role for card payment entry and card authorization. | Implemented POC | Separates merchant card operations from owner and operations UI/API permissions; secure environment-specific credential provisioning and production lifecycle controls remain required. |
+| ADR-019 | Run Neon as a separate Python/FastAPI AI assistant using an OpenAI-compatible Chat Completions provider. | Implemented | Keeps assistant concerns and provider integration outside the .NET API/worker and allows local fallback guidance without a provider key; production requires approval of provider, data handling, prompt/security controls, grounding, and operational safeguards. |
+| ADR-020 | Add a dedicated Merchant role for card payment entry and card authorization. | Implemented | Separates merchant card operations from owner and operations UI/API permissions; secure environment-specific credential provisioning and production lifecycle controls remain required. |
 
 ### Items requiring explicit decision
 
@@ -290,5 +286,5 @@ Reviewer and approver capabilities are split according to route/UI role configur
 4. What retry, inbox/outbox, deduplication, and queue semantics are required for integrations?
 5. Which KYB, card issuer, bank, identity, payment, and key-management providers will be used in production?
 6. What refresh-token, revocation, MFA, OTP throttling, account lockout, and password policy behavior is required?
-7. What are the approved POC-to-production compliance, audit, retention, PCI, AML/fraud, and resilience controls?
+7. What are the approved demonstration-to-production compliance, audit, retention, PCI, AML/fraud, and resilience controls?
 8. Which AI provider/model, data-retention policy, prompt and output controls, grounding approach, monitoring, fallback behavior, and cost/rate limits are approved for Neon?

@@ -30,7 +30,7 @@ public abstract class PeriodicJob(IServiceScopeFactory scopes, ILogger logger, T
 
 /// <summary>Submits payments from the outbox. Always asks the bank for status before submitting.</summary>
 public class OutboxDispatcher(IServiceScopeFactory scopes, ILogger<OutboxDispatcher> logger, IBankClient bank)
-    : PeriodicJob(scopes, logger, TimeSpan.FromSeconds(30))
+    : PeriodicJob(scopes, logger, TimeSpan.FromSeconds(10))
 {
     protected override async Task RunAsync(NeobankDbContext db, CancellationToken ct)
     {
@@ -69,7 +69,7 @@ public class OutboxDispatcher(IServiceScopeFactory scopes, ILogger<OutboxDispatc
 }
 
 public class PaymentStatusPoller(IServiceScopeFactory scopes, ILogger<PaymentStatusPoller> logger, IBankClient bank)
-    : PeriodicJob(scopes, logger, TimeSpan.FromSeconds(30))
+    : PeriodicJob(scopes, logger, TimeSpan.FromSeconds(10))
 {
     private long _lastId;
 
@@ -100,7 +100,7 @@ public class PaymentStatusPoller(IServiceScopeFactory scopes, ILogger<PaymentSta
 }
 
 public class HoldExpiryJob(IServiceScopeFactory scopes, ILogger<HoldExpiryJob> logger)
-    : PeriodicJob(scopes, logger, TimeSpan.FromMinutes(5))
+    : PeriodicJob(scopes, logger, TimeSpan.FromSeconds(10))
 {
     protected override async Task RunAsync(NeobankDbContext db, CancellationToken ct)
     {
@@ -157,7 +157,7 @@ public class CardSettlementJob(IServiceScopeFactory scopes, ILogger<CardSettleme
 }
 
 public class IncomingTransferClearJob(IServiceScopeFactory scopes, ILogger<IncomingTransferClearJob> logger)
-    : PeriodicJob(scopes, logger, TimeSpan.FromSeconds(1))
+    : PeriodicJob(scopes, logger, TimeSpan.FromSeconds(10))
 {
     protected override async Task RunAsync(NeobankDbContext db, CancellationToken ct)
     {
@@ -187,7 +187,7 @@ public class IncomingTransferClearJob(IServiceScopeFactory scopes, ILogger<Incom
 
 /// <summary>Logs alerts for ledger imbalance, unresolved cases and stuck outbox messages.</summary>
 public class LedgerMonitor(IServiceScopeFactory scopes, ILogger<LedgerMonitor> logger)
-    : PeriodicJob(scopes, logger, TimeSpan.FromMinutes(1))
+    : PeriodicJob(scopes, logger, TimeSpan.FromSeconds(10))
 {
     protected override async Task RunAsync(NeobankDbContext db, CancellationToken ct)
     {
@@ -198,8 +198,8 @@ public class LedgerMonitor(IServiceScopeFactory scopes, ILogger<LedgerMonitor> l
         var open = await db.Cases.CountAsync(c => c.Status != "RESOLVED", ct);
         if (open > 0) Logger.LogWarning("{Count} unresolved cases", open);
 
-        var cutoff = DateTimeOffset.UtcNow.AddMinutes(-5);
+        var cutoff = DateTimeOffset.UtcNow.AddSeconds(-30);
         var stuck = await db.Outbox.CountAsync(o => o.PublishedAt == null && o.CreatedAt < cutoff, ct);
-        if (stuck > 0) Logger.LogWarning("{Count} outbox messages older than 5 minutes", stuck);
+        if (stuck > 0) Logger.LogWarning("{Count} outbox messages older than 30 seconds", stuck);
     }
 }

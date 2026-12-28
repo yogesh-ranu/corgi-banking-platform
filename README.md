@@ -15,7 +15,7 @@
 
 ## Background
 
-Corgi Neobank is a banking application for demonstrating core neobank capabilities in a controlled development environment. It models the interaction between customer-facing account operations, operational review tools, external payment/funding providers, and background financial processing.
+Neobank is a banking application for demonstrating core neobank capabilities in a controlled development environment. It models the interaction between customer-facing account operations, operational review tools, external payment/funding providers, and background financial processing.
 
 The application provides owner, merchant, and operations personas:
 
@@ -237,6 +237,6 @@ verified domain sender for production or for other recipient addresses.
 - Onboarding applications are open to anonymous callers and have no rate limiting.
 - The fake behavior and database schema should not be assumed to satisfy production financial, KYC/KYB, PCI, AML, fraud, audit, retention, or resilience requirements.
 - No database migration/schema/seed scripts are included in this checkout.
-- Reconciliation imports external records and calculates differences, but the POC does not implement every status-difference check described in any external design document.
+- Reconciliation imports external records and calculates differences, but the demonstration does not implement every status-difference check described in any external design document.
 - Where an external design document differs from implementation/schema behavior, implementation/schema behavior is not automatically authoritative; those differences need an explicit product and compliance decision.
 - The README previously stated a full build/test run; no such result is claimed here.
